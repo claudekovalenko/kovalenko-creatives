@@ -1,4 +1,5 @@
-// All client projects — add new ones here
+// Client projects. The ones below are fixed; projects created by accepting a request in the portal
+// live in the portal_projects table and are merged in by allProjects().
 export const PROJECTS = {
   'jpn-mvp': {
     id: 'jpn-mvp',
@@ -13,3 +14,41 @@ export const PROJECTS = {
 };
 
 export const projectByCode = code => Object.values(PROJECTS).find(p => p.code === String(code || '').trim().toUpperCase()) || null;
+
+let ready = null;
+export function ensureProjectTable(DB) {
+  if (!ready) ready = DB.prepare(`CREATE TABLE IF NOT EXISTS portal_projects (
+      id TEXT PRIMARY KEY, name TEXT NOT NULL, client TEXT NOT NULL, code TEXT NOT NULL UNIQUE,
+      template TEXT, request_id TEXT, created_at TEXT NOT NULL)`).run()
+    .catch(e => { ready = null; throw e; });
+  return ready;
+}
+
+// Every project: the fixed ones plus the ones created from requests.
+export async function allProjects(env) {
+  const out = { ...PROJECTS };
+  if (!env.DB) return out;
+  await ensureProjectTable(env.DB);
+  const rows = (await env.DB.prepare('SELECT id, name, client, code, template FROM portal_projects ORDER BY created_at').all()).results;
+  for (const r of rows) if (!out[r.id]) out[r.id] = { ...r };
+  return out;
+}
+
+export async function getProject(env, id) {
+  if (!id) return null;
+  return PROJECTS[id] || (await allProjects(env))[id] || null;
+}
+
+export async function findProjectByCode(env, code) {
+  const want = String(code || '').trim().toUpperCase();
+  if (!want) return null;
+  return Object.values(await allProjects(env)).find(p => p.code === want) || null;
+}
+
+// Long random codes for new projects (no look-alike letters), e.g. KC-7QH4-MX2P.
+export function newProjectCode() {
+  const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  const r = crypto.getRandomValues(new Uint8Array(8));
+  const s = [...r].map(b => A[b % A.length]).join('');
+  return `KC-${s.slice(0, 4)}-${s.slice(4)}`;
+}

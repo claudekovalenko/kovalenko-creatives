@@ -10,6 +10,7 @@ import * as googleStart from '../functions/api/auth/google.js';
 import * as googleBack from '../functions/api/auth/callback.js';
 import * as logout from '../functions/api/auth/logout.js';
 import * as meetings from '../functions/api/meetings.js';
+import * as requests from '../functions/api/requests.js';
 
 process.removeAllListeners('warning');
 const sqlite = new DatabaseSync(':memory:');
@@ -156,6 +157,45 @@ check((await call(meetings, '/api/meetings?plan_id=oahu-seminary', { headers: P 
 check((await call(meetings, `/api/meetings?id=${mt.data.id}`, { method: 'PATCH', headers: P, body: { status: 'cancelled' } })).status === 403, 'a client cannot cancel a meeting');
 await call(meetings, `/api/meetings?id=${mt.data.id}`, { method: 'PATCH', headers: A, body: { status: 'cancelled' } });
 check((await call(meetings, '/api/meetings?plan_id=jpn-mvp', { headers: P })).data.meetings.length === 0, 'a cancelled meeting disappears');
+
+// Project requests: someone signs in with Google, asks for a project, Ivan accepts.
+const sam = await googleSignIn('sam@example.com', 'Sam Lee');
+const S = { cookie: sam.cookie, origin: ORIGIN };
+const ask = { template: 'church-website', org: 'Grace Fellowship', details: 'We need a new website with sermons and events for our church.' };
+check((await call(requests, '/api/requests', { method: 'POST', body: ask })).status === 401, 'sending a request needs a Google sign-in');
+check((await call(requests, '/api/requests', { method: 'POST', headers: { cookie: sam.cookie, origin: 'https://evil.example' }, body: ask })).status === 403, 'a request from another site is refused');
+check((await call(requests, '/api/requests', { method: 'POST', headers: S, body: { ...ask, details: 'hi' } })).status === 400, 'a request needs a real description');
+const sent = await call(requests, '/api/requests', { method: 'POST', headers: S, body: ask });
+check(sent.status === 201, 'a signed-in person can send a request');
+check((await call(requests, `/api/requests?id=${sent.data.id}`, { method: 'PATCH', headers: S, body: { action: 'accept' } })).status === 403, 'the requester cannot accept their own request');
+const other = await googleSignIn('pat2@example.com', 'Pat Two');
+check((await call(requests, '/api/requests', { headers: { cookie: other.cookie } })).data.requests.length === 0, 'people only see their own requests');
+const adminList = (await call(requests, '/api/requests', { headers: A })).data.requests;
+check(adminList.some(q => q.id === sent.data.id && q.email === 'sam@example.com'), 'Ivan sees every request with who sent it');
+const accepted = await call(requests, `/api/requests?id=${sent.data.id}`, { method: 'PATCH', headers: A, body: { action: 'accept', name: 'Grace Fellowship website' } });
+const np = accepted.data?.project;
+check(accepted.status === 200 && np && /^KC-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(np.code), 'accepting creates a project with a long random code');
+check((await call(requests, `/api/requests?id=${sent.data.id}`, { method: 'PATCH', headers: A, body: { action: 'accept' } })).status === 409, 'a request cannot be accepted twice');
+const samMe = (await call(me, '/api/me', { headers: S })).data;
+check(samMe.projects.some(p => p.id === np.id), 'the new project is added to the requester’s account');
+const samTasks = (await call(posts, `/api/posts?plan_id=${np.id}&kind=task`, { headers: S })).data;
+check(samTasks.length >= 8, 'the new project starts with the template plan');
+check((await call(posts, `/api/posts?plan_id=${np.id}`, { headers: { cookie: other.cookie } })).status === 401, 'other accounts cannot open the new project');
+check((await call(projects, `/api/projects?code=${np.code}`)).data?.id === np.id, 'the new project opens with its code');
+check((await call(meetings, '/api/meetings', { method: 'POST', headers: A, body: { ...mtBody, plan_id: np.id } })).status === 201, 'meetings work on new projects');
+// The assistant's suggestions stay private until Ivan approves them.
+sqlite.prepare(`INSERT INTO portal_posts (id, plan_id, task_id, kind, author_name, body, urgency, created_at) VALUES ('sug1', ?, 'general', 'task', 'Studio assistant', '{"text":"Add an online giving page"}', 'pending', ?)`).run(np.id, new Date().toISOString());
+check(!(await call(posts, `/api/posts?plan_id=${np.id}&kind=task`, { headers: S })).data.some(t => t.id === 'sug1'), 'clients cannot see unapproved assistant suggestions');
+check((await call(posts, `/api/posts?plan_id=${np.id}&kind=task`, { headers: A })).data.some(t => t.id === 'sug1'), 'Ivan sees assistant suggestions');
+check((await call(posts, '/api/posts', { method: 'POST', headers: S, body: { plan_id: np.id, author_name: 'x', body: 'x', kind: 'task' } })).status === 201
+  && (await call(posts, '/api/posts', { method: 'POST', headers: P, body: { plan_id: 'jpn-mvp', author_name: 'Studio assistant', body: '{"text":"x"}', kind: 'task' } })).status === 403, 'nobody can post as the studio assistant');
+await call(posts, '/api/posts?id=sug1', { method: 'PATCH', headers: A, body: { urgency: 'open' } });
+check((await call(posts, `/api/posts?plan_id=${np.id}&kind=task`, { headers: S })).data.some(t => t.id === 'sug1'), 'once approved, the client sees it');
+const job = sqlite.prepare(`SELECT status, input FROM portal_agent_jobs WHERE plan_id = ?`).get(np.id);
+check(job && job.status === 'queued' && JSON.parse(job.input).details.includes('sermons'), 'accepting queues a planning job for the assistant');
+const sent2 = await call(requests, '/api/requests', { method: 'POST', headers: S, body: { ...ask, org: 'Grace Youth' } });
+await call(requests, `/api/requests?id=${sent2.data.id}`, { method: 'PATCH', headers: A, body: { action: 'decline', reason: 'Fully booked until spring' } });
+check((await call(requests, '/api/requests', { headers: S })).data.requests.find(q => q.id === sent2.data.id)?.status === 'declined', 'a declined request shows as declined to the requester');
 
 for (const p of passes) console.log(`  ok    ${p}`);
 for (const f of failures) console.log(`  FAIL  ${f}`);

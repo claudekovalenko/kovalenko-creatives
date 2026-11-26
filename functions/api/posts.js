@@ -21,6 +21,8 @@ function ensureTable(DB) {
   return ready;
 }
 
+export const ASSISTANT = 'Studio assistant';
+
 export async function onRequest(context) {
   const { request, env } = context;
   await ensureTable(env.DB);
@@ -64,6 +66,8 @@ export async function onRequest(context) {
 
     let sql = 'SELECT id, task_id, kind, author_name, body, urgency, created_at FROM portal_posts WHERE plan_id = ?';
     const params = [plan_id];
+    // Suggestions from the studio assistant stay private to Ivan until he approves them.
+    if (!admin) { sql += " AND NOT (urgency = 'pending' AND author_name = ?)"; params.push(ASSISTANT); }
     if (kind) { sql += ' AND kind = ?'; params.push(kind); }
     if (task_id) { sql += ' AND task_id = ?'; params.push(task_id); }
     sql += ' ORDER BY created_at ASC LIMIT 500';
@@ -88,6 +92,7 @@ export async function onRequest(context) {
     const siteReply = kind === 'message' && task_id && (await rowById(task_id))?.kind === 'sitenote';
     const notesOk = (notesAdmin && kind === 'message') || kind === 'sitenote' || siteReply;
     if (!admin && !notesOk && isIvan(author_name)) return forbidden();
+    if (!admin && String(author_name).trim().toLowerCase() === ASSISTANT.toLowerCase()) return forbidden();
     if (!admin && ['update', 'link'].includes(kind)) return forbidden();
     const safeUrgency = !admin && (kind === 'task' || kind === 'idea') ? 'pending' : urgency;
 

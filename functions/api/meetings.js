@@ -8,7 +8,7 @@
 // returned to the admin.
 import { isAdminRequest, projectFromRequest } from './_auth.js';
 import { memberFromRequest, sameOrigin } from './_members.js';
-import { PROJECTS } from './_projects.js';
+import { getProject } from './_projects.js';
 
 const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 
@@ -59,7 +59,7 @@ export async function onRequest({ request, env }) {
 
   if (request.method === 'GET') {
     const planId = url.searchParams.get('plan_id');
-    if (!planId || !PROJECTS[planId]) return json({ error: 'Unknown project' }, 404);
+    if (!(await getProject(env, planId))) return json({ error: 'Unknown project' }, 404);
     if (!admin) {
       const pass = await projectFromRequest(request, env);
       const member = pass === planId ? null : await memberFromRequest(request, env);
@@ -83,7 +83,7 @@ export async function onRequest({ request, env }) {
   if (request.method !== 'DELETE') { try { data = await request.json(); } catch { return json({ error: 'Invalid JSON' }, 400); } }
 
   if (request.method === 'POST') {
-    if (!PROJECTS[data.plan_id]) return json({ error: 'Unknown project' }, 400);
+    if (!(await getProject(env, data.plan_id))) return json({ error: 'Unknown project' }, 400);
     let m;
     try { m = clean(data); } catch (e) { return json({ error: e.message }, 400); }
     const id = `meet-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;

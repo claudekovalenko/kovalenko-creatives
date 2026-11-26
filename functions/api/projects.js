@@ -1,4 +1,4 @@
-import { PROJECTS } from './_projects.js';
+import { allProjects, findProjectByCode } from './_projects.js';
 import { isAdminRequest, makeProjectPass } from './_auth.js';
 
 const CORS = {
@@ -24,14 +24,14 @@ export async function onRequest(context) {
           OR (kind = 'message' AND lower(author_name) != 'ivan' AND created_at > ?)
        ORDER BY created_at DESC LIMIT 200`
     ).bind(since).all()).results;
-    const names = Object.fromEntries(Object.values(PROJECTS).map(p => [p.id, p.name]));
+    const names = Object.fromEntries(Object.values(await allProjects(context.env)).map(p => [p.id, p.name]));
     return json({ items: rows.filter(r => names[r.plan_id]).map(r => ({ ...r, project: names[r.plan_id] })) });
   }
   if (url.searchParams.get('all') === '1') {
     if (!(await isAdminRequest(request, context.env))) return json({ error: 'unauthorized' }, 401);
     const DB = context.env.DB;
     const out = [];
-    for (const p of Object.values(PROJECTS)) {
+    for (const p of Object.values(await allProjects(context.env))) {
       const rows = (await DB.prepare(
         `SELECT kind, urgency, task_id, COUNT(*) n, MAX(created_at) last FROM portal_posts WHERE plan_id = ? GROUP BY kind, urgency, task_id = 'client'`
       ).bind(p.id).all().catch(() => ({ results: [] }))).results;
@@ -51,7 +51,7 @@ export async function onRequest(context) {
   }
   const code = url.searchParams.get('code');
 
-  const project = Object.values(PROJECTS).find(p => p.code === code?.toUpperCase());
+  const project = await findProjectByCode(context.env, code);
   if (!project) return json({ error: 'Invalid project code' }, 404);
 
   return json({ id: project.id, name: project.name, client: project.client, code: project.code, access: await makeProjectPass(context.env, project.id) });

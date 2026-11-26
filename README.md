@@ -156,3 +156,26 @@ the `portal_meetings` table (created on first use).
 Reminders are sent by an hourly Claude scheduled task with the Gmail and Cloudflare connectors. It looks for
 `status = 'scheduled' AND reminded_at IS NULL AND remind_at <= now`, emails each attendee from the owner's
 Gmail, then sets `reminded_at`. Changing a meeting's time queues the reminder again; cancelling stops it.
+
+## Project requests and the studio assistant
+
+Anyone who signs in to the portal with Google can send a project request from **Start a new project**:
+the kind of project (church website, ministry or network platform, app or integration, something else),
+their organization, what they need, and an optional timeline and budget. Each account can have at most
+three requests waiting.
+
+Requests appear at the top of the owner dashboard under **New project requests**:
+
+- **Accept and start project** asks for the project name, then creates the project with a long random code
+  (KC-XXXX-XXXX). It adds the starter plan for that kind of project (`functions/api/_templates.js`) and links
+  the project to the requester's account. It also queues a planning job for the studio assistant.
+- **Decline** takes an optional short note, which the requester sees.
+
+New projects are stored in `portal_projects`, requests in `portal_requests`, and assistant jobs in
+`portal_agent_jobs`. The fixed projects in `functions/api/_projects.js` still work as before.
+
+The studio assistant is an hourly Claude scheduled task that uses the Cloudflare connector. For each queued
+`draft-plan` job, it reads the request brief and adds project-specific tasks as **pending** tasks by
+"Studio assistant". These suggestions are hidden from clients by the API until the owner approves them in
+the project or from **Needs your attention**. The assistant never messages clients, never changes or
+deletes existing rows, and never approves anything itself.

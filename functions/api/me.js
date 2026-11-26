@@ -3,7 +3,7 @@
 //   POST {code}    -> add a project to the account by its code
 //   DELETE ?plan_id -> remove a project from the account (it stays in the portal)
 import { ensureMemberTables, googleReady, memberFromRequest, sameOrigin } from './_members.js';
-import { PROJECTS, projectByCode } from './_projects.js';
+import { allProjects, findProjectByCode } from './_projects.js';
 import { makeAdminToken, makeProjectPass } from './_auth.js';
 
 const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
@@ -16,7 +16,8 @@ export async function onRequest({ request, env }) {
     if (!member) return json({ signedIn: false, google: googleReady(env) });
     await env.DB.prepare('UPDATE portal_members SET last_seen_at = ? WHERE email = ?').bind(new Date().toISOString(), member.email).run();
     const projects = [];
-    for (const id of member.projects) if (PROJECTS[id]) projects.push(await view(env, PROJECTS[id]));
+    const all = await allProjects(env);
+    for (const id of member.projects) if (all[id]) projects.push(await view(env, all[id]));
     return json({
       signedIn: true, google: true, name: member.name, email: member.email, isOwner: member.isOwner,
       adminToken: member.isOwner && env.ADMIN_PASSWORD ? await makeAdminToken(env) : undefined,
@@ -28,7 +29,7 @@ export async function onRequest({ request, env }) {
   if (request.method === 'POST') {
     let data = {};
     try { data = await request.json(); } catch { /* empty */ }
-    const p = projectByCode(data.code);
+    const p = await findProjectByCode(env, data.code);
     // Same short delay for wrong codes, to slow down guessing.
     if (!p) { await new Promise(r => setTimeout(r, 400)); return json({ error: "That code doesn't match a project. Check the code Ivan sent you." }, 404); }
     await env.DB.prepare('INSERT OR IGNORE INTO portal_member_projects (email, plan_id, added_at) VALUES (?, ?, ?)')

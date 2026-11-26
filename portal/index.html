@@ -148,6 +148,32 @@
     .btn-cta:hover { opacity: .9; }
     .edits-cta-compose { margin-top: 12px; }
     .edits-cta-count { margin-top: 10px; background: none; border: 0; padding: 4px 0; color: var(--accent); font: inherit; font-size: 13px; cursor: pointer; }
+    .request-card details > summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; }
+    .request-card details > summary::-webkit-details-marker { display: none; }
+    .request-card summary b { display: block; font-size: 16px; }
+    .request-card summary small { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
+    .request-card summary .go { color: var(--accent); font-size: 14px; white-space: nowrap; }
+    .request-card details[open] summary .go { visibility: hidden; }
+    .request-form { display: grid; gap: 14px; margin-top: 16px; }
+    .req-label { font-size: 12px; color: var(--muted); }
+    .req-kinds { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; margin-top: -6px; }
+    .req-kinds label { display: flex; gap: 10px; align-items: flex-start; padding: 12px; border: 1px solid var(--border); border-radius: 10px; cursor: pointer; }
+    .req-kinds label:has(input:checked) { border-color: var(--accent); background: rgba(79, 209, 161, .06); }
+    .req-kinds input { margin-top: 3px; accent-color: var(--accent); }
+    .req-kinds b { display: block; font-size: 14px; font-weight: 600; }
+    .req-kinds small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+    .req-field { display: grid; gap: 6px; font-size: 12px; color: var(--muted); min-width: 0; }
+    .req-field input, .req-field textarea, .req-field select { min-width: 0; background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 10px 12px; border-radius: 8px; font: inherit; font-size: 15px; color-scheme: dark; }
+    .req-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+    .req-thanks { font-size: 14px; color: var(--accent); }
+    .req-item { padding: 14px 16px; border: 1px solid var(--border); border-radius: 10px; margin-bottom: 8px; background: var(--surface, transparent); }
+    .req-item-top { display: flex; gap: 8px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; }
+    .req-status { font-family: var(--mono); font-size: 10px; letter-spacing: .05em; text-transform: uppercase; padding: 2px 8px; border-radius: 20px; border: 1px solid var(--border); color: var(--muted); }
+    .req-status.new { color: #f59e0b; border-color: #5c4310; }
+    .req-status.accepted { color: var(--accent); border-color: var(--accent); }
+    .req-details { font-size: 14px; line-height: 1.55; margin-top: 6px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .req-meta { font-size: 12px; color: var(--muted); margin-top: 6px; }
+    .req-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
     .meeting { display: grid; gap: 4px; padding: 10px 0; border-top: 1px solid var(--border); }
     .meeting:first-child { border-top: 0; padding-top: 2px; }
     .meeting-when { font-weight: 600; font-size: 15px; }
@@ -347,7 +373,33 @@
     <div class="project-title">Your projects</div>
   </div>
   <div id="member-projects" class="dash-list"></div>
-  <div class="dash-section">Add a project</div>
+  <div class="dash-section">Start a new project</div>
+  <div class="top-card request-card">
+    <details id="request-box">
+      <summary><span><b>Tell me what you need</b><small>Takes about two minutes. I'll reply within a few days.</small></span><span class="go">Start →</span></summary>
+      <div class="request-form">
+        <div class="req-label">What kind of project?</div>
+        <div class="req-kinds" id="req-kinds">
+          <label><input type="radio" name="req-kind" value="church-website" checked><span><b>Church website</b><small>New site or a redesign</small></span></label>
+          <label><input type="radio" name="req-kind" value="ministry-platform"><span><b>Ministry or network platform</b><small>Accounts, sign-ups, a members area</small></span></label>
+          <label><input type="radio" name="req-kind" value="app-or-integration"><span><b>App or integration</b><small>A tool, or connecting systems</small></span></label>
+          <label><input type="radio" name="req-kind" value="other"><span><b>Something else</b><small>Not sure yet? Pick this</small></span></label>
+        </div>
+        <label class="req-field">Church, ministry or business name<input id="req-org" type="text" maxlength="120" placeholder="e.g. Grace Fellowship"></label>
+        <label class="req-field">What do you need, and why now?<textarea id="req-details" rows="5" maxlength="5000" placeholder="A few sentences is perfect: what it should do, who it's for, anything you have today."></textarea></label>
+        <div class="req-row">
+          <label class="req-field">When would you like it? (optional)<input id="req-timeline" type="text" maxlength="200" placeholder="e.g. before Easter"></label>
+          <label class="req-field">Budget (optional)<select id="req-budget"><option value="not-sure">Not sure yet</option><option value="under-3k">Under $3,000</option><option value="3k-8k">$3,000 – $8,000</option><option value="8k-20k">$8,000 – $20,000</option><option value="20k-plus">Over $20,000</option></select></label>
+        </div>
+        <button class="btn-save-task" id="req-send" onclick="sendRequest()">Send request</button>
+        <div class="error-msg" id="req-error"></div>
+      </div>
+    </details>
+    <div id="req-thanks" class="req-thanks" style="display:none">Thanks! Your request is in. You'll see it below, and the project appears here once it's accepted.</div>
+  </div>
+  <div id="my-requests"></div>
+
+  <div class="dash-section">Have a project code?</div>
   <div class="top-card">
     <p style="font-size:14px;line-height:1.6;margin:0 0 10px">Enter the project code Ivan sent you. It's saved to your account, so you only do this once.</p>
     <div class="idea-compose" style="margin-top:0">
@@ -362,6 +414,10 @@
   <div class="project-header">
     <div class="project-label">Admin</div>
     <div class="project-title">All projects</div>
+  </div>
+  <div id="requests-wrap" style="display:none">
+    <div class="dash-section">New project requests</div>
+    <div id="requests-list"></div>
   </div>
   <div class="dash-section">Needs your attention</div>
   <div id="inbox" class="dash-list"><div class="empty-state" style="padding:12px 0">Loading…</div></div>
@@ -778,6 +834,7 @@
       </div>`;
     }).join('') || '<div class="empty-state">No projects yet.</div>';
     window._allProjects = projects;
+    loadRequests();
     loadInbox();
   }
 
@@ -789,7 +846,7 @@
     const text = i => {
       try { const d = JSON.parse(i.body); return d.text || i.body; } catch { return i.body; }
     };
-    const kindLabel = i => i.urgency === 'pending' ? (i.kind === 'idea' ? 'Approve idea' : 'Approve request')
+    const kindLabel = i => i.urgency === 'pending' ? (i.author_name === 'Studio assistant' ? 'Assistant suggestion' : i.kind === 'idea' ? 'Approve idea' : 'Approve request')
       : i.kind === 'sitenote' ? 'Open edit' : 'New message';
     const dot = i => i.urgency === 'pending' ? '#f59e0b' : i.kind === 'sitenote' ? '#c084fc' : '#58a6ff';
     if (!items.length) { el.innerHTML = '<div class="empty-state" style="padding:16px">All caught up.</div>'; return; }
@@ -874,7 +931,7 @@
   }
 
   // ── History ──────────────────────────────────────────────────────────────
-  const HISTORY_VERBS = { finished: 'finished', reopened: 'reopened', added: 'added', requested: 'asked for', approved: 'approved', declined: 'declined', removed: 'removed' };
+  const HISTORY_VERBS = { started: 'started', finished: 'finished', reopened: 'reopened', added: 'added', requested: 'asked for', approved: 'approved', declined: 'declined', removed: 'removed' };
 
   async function loadHistory() {
     const list = document.getElementById('history-list');
@@ -1728,6 +1785,86 @@
     loadMeetings();
   }
 
+  // ── Project requests ─────────────────────────────────────────────────────
+  const KIND_LABELS = { 'church-website': 'Church website', 'ministry-platform': 'Ministry or network platform', 'app-or-integration': 'App or integration', other: 'Something else' };
+  const BUDGET_LABELS = { 'not-sure': 'Budget not sure', 'under-3k': 'Under $3,000', '3k-8k': '$3,000 – $8,000', '8k-20k': '$8,000 – $20,000', '20k-plus': 'Over $20,000' };
+  const STATUS_LABELS = { new: 'Waiting for Ivan', accepted: 'Accepted', declined: 'Not this time' };
+  const shortDate = d => new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+
+  async function sendRequest() {
+    const err = document.getElementById('req-error');
+    const btn = document.getElementById('req-send');
+    err.style.display = 'none';
+    btn.disabled = true;
+    try {
+      const r = await _fetch('/api/requests', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
+        template: (document.querySelector('input[name="req-kind"]:checked') || {}).value,
+        org: document.getElementById('req-org').value,
+        details: document.getElementById('req-details').value,
+        timeline: document.getElementById('req-timeline').value,
+        budget: document.getElementById('req-budget').value,
+      }) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) { err.textContent = d.error || 'Could not send the request.'; err.style.display = 'block'; return; }
+      for (const id of ['req-org', 'req-details', 'req-timeline']) document.getElementById(id).value = '';
+      document.getElementById('request-box').open = false;
+      document.getElementById('req-thanks').style.display = 'block';
+      loadMyRequests();
+    } catch { err.textContent = 'Connection error. Try again.'; err.style.display = 'block'; }
+    finally { btn.disabled = false; }
+  }
+
+  async function loadMyRequests() {
+    const el = document.getElementById('my-requests');
+    const r = await _fetch('/api/requests').catch(() => null);
+    const { requests = [] } = r && r.ok ? await r.json() : {};
+    el.innerHTML = requests.length ? '<div class="dash-section">Your requests</div>' + requests.map(q => `<div class="req-item">
+        <div class="req-item-top"><b>${esc(q.org)} · ${esc(KIND_LABELS[q.template] || '')}</b><span class="req-status ${esc(q.status)}">${esc(STATUS_LABELS[q.status] || q.status)}</span></div>
+        <div class="req-details">${esc(q.details.length > 280 ? q.details.slice(0, 280) + '…' : q.details)}</div>
+        <div class="req-meta">Sent ${esc(shortDate(q.created_at))}${q.reason ? ' · ' + esc(q.reason) : ''}</div>
+        ${q.status === 'accepted' && member.projects.some(p => p.id === q.plan_id) ? `<div class="req-actions"><button class="btn-save-task" onclick="openMemberProject('${esc(q.plan_id)}')">Open project →</button></div>` : ''}
+      </div>`).join('') : '';
+  }
+
+  async function loadRequests() {
+    const wrap = document.getElementById('requests-wrap');
+    const el = document.getElementById('requests-list');
+    const r = await fetch('/api/requests').catch(() => null);
+    const { requests = [] } = r && r.ok ? await r.json() : {};
+    const open = requests.filter(q => q.status === 'new');
+    const recent = requests.filter(q => q.status === 'accepted' && q.assistant && q.assistant !== 'done').slice(0, 3);
+    wrap.style.display = open.length || recent.length ? '' : 'none';
+    el.innerHTML = open.map(q => `<div class="req-item">
+        <div class="req-item-top"><b>${esc(q.org)} · ${esc(KIND_LABELS[q.template] || '')}</b><span class="req-status new">New</span></div>
+        <div class="req-details">${esc(q.details)}</div>
+        <div class="req-meta">${esc(q.name)} · ${esc(q.email)} · ${esc(shortDate(q.created_at))}${q.timeline ? ' · When: ' + esc(q.timeline) : ''} · ${esc(BUDGET_LABELS[q.budget] || '')}</div>
+        <div class="req-actions">
+          <button class="btn-save-task" onclick="decideRequest('${esc(q.id)}', 'accept', this)">Accept and start project</button>
+          <button class="btn-task-comments" onclick="decideRequest('${esc(q.id)}', 'decline', this)">Decline</button>
+        </div></div>`).join('')
+      + recent.map(q => `<div class="req-item"><div class="req-item-top"><b>${esc(q.org)}</b><span class="req-status accepted">Accepted</span></div>
+        <div class="req-meta">The assistant is drafting project-specific tasks. They'll appear under "Needs your attention" for you to approve.</div></div>`).join('');
+  }
+
+  async function decideRequest(id, action, btn) {
+    let body = { action };
+    if (action === 'accept') {
+      const q = await fetch('/api/requests').then(r => r.json()).then(d => d.requests.find(x => x.id === id));
+      const name = prompt('Project name (clients see this):', q ? `${q.org} ${(KIND_LABELS[q.template] || 'project').toLowerCase()}` : '');
+      if (name === null) return;
+      body.name = name;
+    } else {
+      const reason = prompt('Decline this request? Optional short note the person will see:', '');
+      if (reason === null) return;
+      body.reason = reason;
+    }
+    btn.disabled = true;
+    const r = await fetch(`/api/requests?id=${encodeURIComponent(id)}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) { alert(d.error || 'Could not save.'); btn.disabled = false; return; }
+    showProjects();
+  }
+
   // ── Google accounts ──────────────────────────────────────────────────────
   let member = null;
 
@@ -1775,7 +1912,9 @@
     const list = document.getElementById('member-projects');
     list.innerHTML = member.projects.length
       ? member.projects.map(p => `<button class="member-project" onclick="openMemberProject('${esc(p.id)}')"><span><b>${esc(p.name)}</b><small>${esc(p.client || '')}</small></span><span class="go">Open →</span></button>`).join('')
-      : '<div class="empty-state" style="padding:16px">No projects yet. Add one with the code below.</div>';
+      : '<div class="empty-state" style="padding:16px">No projects yet. Start one below, or add one with a project code.</div>';
+    if (!member.projects.length) document.getElementById('request-box').open = true;
+    loadMyRequests();
     if (_codeParam && !member.projects.some(p => p.code === _codeParam.toUpperCase())) {
       document.getElementById('member-code').value = _codeParam;
     }
