@@ -143,3 +143,16 @@ Setup (once):
 4. Redeploy. Until these are set, the portal shows only the name-and-code sign-in.
 
 Accounts, the projects they added, and sign-in sessions are stored in D1 (`portal_members`, `portal_member_projects`, `portal_sessions`; only a hash of each session is kept). Sessions last 60 days; signing out ends them.
+
+## Meeting reminders
+
+On a project's Plan tab, the Meetings card shows upcoming meetings with a Join button. Signed in as the
+owner, open **Add a meeting**: title, date and time, Zoom link, who to email, and an optional note.
+With "Email a reminder the day before at 9 AM" ticked, the reminder is due at 9 AM (your time) the day before.
+
+Clients see the time, title, note and link. Only the owner sees the reminder emails. Meetings are stored in
+the `portal_meetings` table (created on first use).
+
+Reminders are sent by an hourly Claude scheduled task with the Gmail and Cloudflare connectors. It looks for
+`status = 'scheduled' AND reminded_at IS NULL AND remind_at <= now`, emails each attendee from the owner's
+Gmail, then sets `reminded_at`. Changing a meeting's time queues the reminder again; cancelling stops it.

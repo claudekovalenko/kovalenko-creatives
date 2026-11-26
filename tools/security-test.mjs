@@ -9,6 +9,7 @@ import * as me from '../functions/api/me.js';
 import * as googleStart from '../functions/api/auth/google.js';
 import * as googleBack from '../functions/api/auth/callback.js';
 import * as logout from '../functions/api/auth/logout.js';
+import * as meetings from '../functions/api/meetings.js';
 
 process.removeAllListeners('warning');
 const sqlite = new DatabaseSync(':memory:');
@@ -138,6 +139,23 @@ const ownerMe = (await call(me, '/api/me', { headers: { cookie: owner.cookie } }
 check(ownerMe.isOwner && !!ownerMe.adminToken, 'the owner’s Google account gets the admin view');
 await raw(logout, '/api/auth/logout', { method: 'POST', headers: G });
 check((await call(me, '/api/me', { headers: G })).data.signedIn === false, 'signing out ends the session');
+
+// Meetings: clients see when and where, only the admin sees who gets the reminder.
+const soon = new Date(Date.now() + 7 * 86400000).toISOString();
+const mtBody = { plan_id: 'jpn-mvp', title: 'Check-in', starts_at: soon, timezone: 'America/Los_Angeles', join_url: 'https://zoom.us/j/1', attendees: 'client@example.com', remind_at: soon };
+check((await call(meetings, '/api/meetings', { method: 'POST', headers: P, body: mtBody })).status === 403, 'a client cannot schedule meetings');
+check((await call(meetings, '/api/meetings', { method: 'POST', headers: A, body: { ...mtBody, join_url: 'javascript:alert(1)' } })).status === 400, 'a meeting link must be https');
+check((await call(meetings, '/api/meetings', { method: 'POST', headers: A, body: { ...mtBody, attendees: 'not-an-email' } })).status === 400, 'reminder emails are checked');
+const mt = await call(meetings, '/api/meetings', { method: 'POST', headers: A, body: mtBody });
+check(mt.status === 201, 'the admin schedules a meeting');
+check((await call(meetings, '/api/meetings?plan_id=jpn-mvp')).status === 401, 'meetings are hidden without a pass');
+const seen = (await call(meetings, '/api/meetings?plan_id=jpn-mvp', { headers: P })).data.meetings;
+check(seen.length === 1 && seen[0].join_url && !('attendees' in seen[0]), 'the client sees the meeting but not who is emailed');
+check((await call(meetings, '/api/meetings?plan_id=jpn-mvp', { headers: A })).data.meetings[0].attendees[0] === 'client@example.com', 'the admin sees who is emailed');
+check((await call(meetings, '/api/meetings?plan_id=oahu-seminary', { headers: P })).status === 401, 'one project pass cannot see another project’s meetings');
+check((await call(meetings, `/api/meetings?id=${mt.data.id}`, { method: 'PATCH', headers: P, body: { status: 'cancelled' } })).status === 403, 'a client cannot cancel a meeting');
+await call(meetings, `/api/meetings?id=${mt.data.id}`, { method: 'PATCH', headers: A, body: { status: 'cancelled' } });
+check((await call(meetings, '/api/meetings?plan_id=jpn-mvp', { headers: P })).data.meetings.length === 0, 'a cancelled meeting disappears');
 
 for (const p of passes) console.log(`  ok    ${p}`);
 for (const f of failures) console.log(`  FAIL  ${f}`);

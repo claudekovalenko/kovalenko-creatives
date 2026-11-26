@@ -148,6 +148,19 @@
     .btn-cta:hover { opacity: .9; }
     .edits-cta-compose { margin-top: 12px; }
     .edits-cta-count { margin-top: 10px; background: none; border: 0; padding: 4px 0; color: var(--accent); font: inherit; font-size: 13px; cursor: pointer; }
+    .meeting { display: grid; gap: 4px; padding: 10px 0; border-top: 1px solid var(--border); }
+    .meeting:first-child { border-top: 0; padding-top: 2px; }
+    .meeting-when { font-weight: 600; font-size: 15px; }
+    .meeting-meta { font-size: 13px; color: var(--muted); }
+    .meeting-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 4px; }
+    .meeting-join { display: inline-flex; align-items: center; min-height: 36px; padding: 6px 14px; border-radius: 8px; background: var(--accent); color: #0b0f14; font-weight: 600; font-size: 13px; text-decoration: none; }
+    .meeting-form { margin-top: 12px; }
+    .meeting-form summary { cursor: pointer; color: var(--accent); font-size: 14px; }
+    .meeting-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin: 12px 0 8px; }
+    .meeting-grid label { display: grid; gap: 4px; font-size: 12px; color: var(--muted); }
+    .meeting-grid input, .meeting-grid textarea { min-width: 0; background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 9px 10px; border-radius: 8px; font: inherit; font-size: 14px; color-scheme: dark; }
+    .meeting-wide { grid-column: 1 / -1; }
+    .meeting-check { display: flex; gap: 8px; align-items: center; font-size: 13px; margin: 4px 0 10px; }
     .btn-finish { flex-shrink: 0; border: 1px solid var(--accent); background: var(--accent); color: #0b0f14; border-radius: 6px; padding: 4px 10px; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; min-height: 30px; }
     .btn-finish.is-done { background: transparent; color: var(--muted); border-color: var(--border); font-weight: 500; }
     .history-summary { font-size: 14px; color: var(--muted); margin: 4px 0 14px; }
@@ -436,6 +449,24 @@
     <div class="plan-logo jpn-only">
       <img src="https://development-plan.pages.dev/logo.png" alt="Jesus People Network"
            onerror="this.style.display='none'">
+    </div>
+
+    <div class="top-card" id="meetings-card">
+      <div class="top-card-label">Meetings</div>
+      <div id="meetings-list"><div class="empty-state" style="padding:4px 0;font-size:13px">No meetings scheduled.</div></div>
+      <details id="meeting-admin" class="meeting-form" style="display:none">
+        <summary>Add a meeting</summary>
+        <div class="meeting-grid">
+          <label>Title<input id="mt-title" type="text" maxlength="120" placeholder="Website check-in"></label>
+          <label>Date and time (your time)<input id="mt-start" type="datetime-local"></label>
+          <label>Zoom or meeting link<input id="mt-link" type="url" placeholder="https://zoom.us/j/…"></label>
+          <label>Email the reminder to<input id="mt-emails" type="text" placeholder="name@example.com, another@example.com"></label>
+          <label class="meeting-wide">Note for them (optional)<textarea id="mt-notes" rows="2" maxlength="2000" placeholder="Nothing to prepare, we'll look at the new homepage together."></textarea></label>
+        </div>
+        <label class="meeting-check"><input id="mt-remind" type="checkbox" checked> Email a reminder the day before at 9 AM</label>
+        <button class="btn-save-task" id="mt-save" onclick="addMeeting()">Add meeting</button>
+        <div class="error-msg" id="mt-error"></div>
+      </details>
     </div>
 
     <div class="top-card" id="links-card">
@@ -826,6 +857,8 @@
     loadIdeas();
     renderStagesSkeleton();
     loadPlanTasks();
+    loadMeetings();
+    document.getElementById('meeting-admin').style.display = isAdmin() ? '' : 'none';
     pollTimer = setInterval(loadComments, 5000);
   }
 
@@ -1621,6 +1654,79 @@
   }
   function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
   function fmt(iso) { return new Date(iso).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'}); }
+
+  // ── Meetings ─────────────────────────────────────────────────────────────
+  function meetingWhen(m) {
+    const d = new Date(m.starts_at);
+    const opts = { weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' };
+    const mine = d.toLocaleString('en-US', opts);
+    const theirs = d.toLocaleString('en-US', { ...opts, timeZone: m.timezone });
+    return mine === theirs ? mine : `${mine} (${d.toLocaleString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: m.timezone, timeZoneName: 'short' })} for Ivan)`;
+  }
+
+  async function loadMeetings() {
+    const el = document.getElementById('meetings-list');
+    try {
+      const r = await fetch(`/api/meetings?plan_id=${currentProject.id}`);
+      const { meetings = [] } = r.ok ? await r.json() : {};
+      document.getElementById('meetings-card').style.display = meetings.length || isAdmin() ? '' : 'none';
+      el.innerHTML = meetings.length ? meetings.map(m => `<div class="meeting">
+          <div class="meeting-when">${esc(meetingWhen(m))}</div>
+          <div class="meeting-meta">${esc(m.title)}${m.notes ? ' · ' + esc(m.notes) : ''}</div>
+          ${isAdmin() ? `<div class="meeting-meta">${m.attendees && m.attendees.length ? (m.remind_at ? (m.reminded_at ? 'Reminder sent to ' : 'Reminder goes to ') + esc(m.attendees.join(', ')) + (m.reminded_at ? '' : ' on ' + esc(new Date(m.remind_at).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))) : 'No reminder') : 'No one to remind yet: add an email'}</div>` : ''}
+          <div class="meeting-actions">
+            ${m.join_url ? `<a class="meeting-join" href="${esc(m.join_url)}" target="_blank" rel="noopener">Join meeting ↗</a>` : ''}
+            ${isAdmin() ? `<button class="btn-task-comments" onclick="editMeetingEmails('${esc(m.id)}', ${esc(JSON.stringify((m.attendees || []).join(', ')))})">Edit emails</button><button class="btn-task-comments" onclick="cancelMeeting('${esc(m.id)}')">Cancel meeting</button>` : ''}
+          </div></div>`).join('')
+        : '<div class="empty-state" style="padding:4px 0;font-size:13px">No meetings scheduled.</div>';
+    } catch { el.innerHTML = '<div class="empty-state" style="padding:4px 0;font-size:13px">Could not load meetings.</div>'; }
+  }
+
+  async function addMeeting() {
+    const err = document.getElementById('mt-error');
+    err.style.display = 'none';
+    const start = document.getElementById('mt-start').value;
+    if (!start) { err.textContent = 'Pick a date and time.'; err.style.display = 'block'; return; }
+    const startsAt = new Date(start);
+    let remindAt = null;
+    if (document.getElementById('mt-remind').checked) {
+      const r = new Date(startsAt); r.setDate(r.getDate() - 1); r.setHours(9, 0, 0, 0);
+      remindAt = (r < new Date() ? new Date() : r).toISOString();
+    }
+    const btn = document.getElementById('mt-save');
+    btn.disabled = true;
+    try {
+      const r = await fetch('/api/meetings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
+        plan_id: currentProject.id,
+        title: document.getElementById('mt-title').value,
+        starts_at: startsAt.toISOString(),
+        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        join_url: document.getElementById('mt-link').value,
+        attendees: document.getElementById('mt-emails').value,
+        notes: document.getElementById('mt-notes').value,
+        remind_at: remindAt,
+      }) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) { err.textContent = d.error || 'Could not add the meeting.'; err.style.display = 'block'; return; }
+      for (const id of ['mt-title', 'mt-start', 'mt-link', 'mt-emails', 'mt-notes']) document.getElementById(id).value = '';
+      document.getElementById('meeting-admin').open = false;
+      loadMeetings();
+    } finally { btn.disabled = false; }
+  }
+
+  async function editMeetingEmails(id, current) {
+    const value = prompt('Email the reminder to (separate with commas):', current);
+    if (value === null) return;
+    const r = await fetch(`/api/meetings?id=${encodeURIComponent(id)}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ attendees: value }) });
+    if (!r.ok) { const d = await r.json().catch(() => ({})); alert(d.error || 'Could not save.'); }
+    loadMeetings();
+  }
+
+  async function cancelMeeting(id) {
+    if (!confirm('Cancel this meeting? No reminder will be sent.')) return;
+    await fetch(`/api/meetings?id=${encodeURIComponent(id)}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status: 'cancelled' }) });
+    loadMeetings();
+  }
 
   // ── Google accounts ──────────────────────────────────────────────────────
   let member = null;
