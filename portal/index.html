@@ -173,6 +173,11 @@
     .req-status.accepted { color: var(--accent); border-color: var(--accent); }
     .req-details { font-size: 14px; line-height: 1.55; margin-top: 6px; white-space: pre-wrap; overflow-wrap: anywhere; }
     .req-meta { font-size: 12px; color: var(--muted); margin-top: 6px; }
+    .review-link { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 8px 0; border-top: 1px solid var(--border); font-size: 14px; }
+    .review-link:first-child { border-top: 0; }
+    .review-link code { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+    .review-link .grow { flex: 1; min-width: 120px; }
+    .reviewer #tabs { display: none; }
     .req-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
     .meeting { display: grid; gap: 4px; padding: 10px 0; border-top: 1px solid var(--border); }
     .meeting:first-child { border-top: 0; padding-top: 2px; }
@@ -427,11 +432,11 @@
 
 <div id="portal-screen">
   <div class="project-header">
-    <div class="project-label">Your Project</div>
+    <div class="project-label" id="project-label">Your Project</div>
     <div class="project-title" id="project-name"></div>
   </div>
 
-  <div class="tabs">
+  <div class="tabs" id="tabs">
     <button class="tab active" onclick="showTab('plan')">Plan</button>
     <button class="tab" onclick="showTab('sitenotes')">Edits &amp; notes</button>
     <button class="tab" onclick="showTab('comments')">Comments</button>
@@ -473,6 +478,11 @@
         <textarea id="edit-input" rows="2" placeholder="e.g. Make the Know God button bigger on the home page" oninput="autoGrow(this)"></textarea>
         <button class="btn-save-task" id="edit-btn" onclick="addEdit()">Add edit</button>
       </div>
+    </div>
+    <div class="top-card" id="review-links-card" style="display:none">
+      <div class="top-card-label">Review links <span class="top-card-sub">people with a review link see only the website and these notes, not the plan or progress</span></div>
+      <div id="review-links"></div>
+      <button class="btn-task-comments" style="margin-top:8px" onclick="newReviewLink()">+ New review link</button>
     </div>
     <div id="sitenotes-list"><div class="empty-state">Loading…</div></div>
   </div>
@@ -831,6 +841,7 @@
         </div>
         ${attention ? `<span class="dash-flag">${attention} to review</span>` : ''}
         <button class="btn-task-comments" onclick="event.stopPropagation();copyInvite('${esc(p.id)}', this)">Copy invite</button>
+        <button class="btn-task-comments" onclick="event.stopPropagation();newReviewLink('${esc(p.id)}', this)">Review link</button>
       </div>`;
     }).join('') || '<div class="empty-state">No projects yet.</div>';
     window._allProjects = projects;
@@ -907,6 +918,11 @@
       document.getElementById('links-admin').style.display = 'flex';
       document.getElementById('add-row-client').style.display = '';
     }
+    const reviewer = isReviewer();
+    document.getElementById('portal-screen').classList.toggle('reviewer', reviewer);
+    document.getElementById('project-label').textContent = reviewer ? 'Website review' : 'Your Project';
+    document.getElementById('review-links-card').style.display = isAdmin() ? '' : 'none';
+    if (reviewer) { showTab('sitenotes'); return; }
     loadComments();
     loadHighlights();
     loadLinks();
@@ -915,6 +931,7 @@
     renderStagesSkeleton();
     loadPlanTasks();
     loadMeetings();
+    if (isAdmin()) loadReviewLinks();
     document.getElementById('meeting-admin').style.display = isAdmin() ? '' : 'none';
     pollTimer = setInterval(loadComments, 5000);
   }
@@ -1281,6 +1298,7 @@
   }
 
   function isAdmin() { return !!adminToken; }
+  const isReviewer = () => !isAdmin() && currentProject?.role === 'reviewer';
 
   function getDefaultSection(taskId) {
     if (!isJPN()) return 'agreed';
@@ -1785,6 +1803,45 @@
     loadMeetings();
   }
 
+  // ── Review links ─────────────────────────────────────────────────────────
+  const reviewUrl = token => `${location.origin}/portal/?code=${encodeURIComponent(token)}`;
+  function reviewInvite(name, token) {
+    return `Hi! Here is a link to review the website for ${name} and leave notes on it:\n${reviewUrl(token)}\n\nEnter your name to open it. Then tap "Open the website in note mode" and click anywhere on the page to pin a note, or just type the change you'd like.\n\nIvan`;
+  }
+  async function copyText(text, btn, done = 'Copied!') {
+    try { await navigator.clipboard.writeText(text); if (btn) { const t = btn.textContent; btn.textContent = done; setTimeout(() => btn.textContent = t, 2000); } }
+    catch { prompt('Copy this:', text); }
+  }
+
+  async function loadReviewLinks() {
+    const el = document.getElementById('review-links');
+    const r = await fetch(`/api/share?plan_id=${encodeURIComponent(currentProject.id)}`).catch(() => null);
+    const { links = [] } = r && r.ok ? await r.json() : {};
+    el.innerHTML = links.length ? links.map(l => `<div class="review-link">
+        <span class="grow"><b>${esc(l.label || 'Review link')}</b> <code>${esc(l.token)}</code></span>
+        <button class="btn-task-comments" onclick="copyText(reviewInvite(currentProject.name, '${esc(l.token)}'), this)">Copy</button>
+        <button class="btn-task-comments" onclick="revokeReviewLink('${esc(l.token)}')">Turn off</button>
+      </div>`).join('') : '<div class="empty-state" style="padding:4px 0;font-size:13px">No review links yet.</div>';
+  }
+
+  async function newReviewLink(planId, btn) {
+    const id = planId || currentProject.id;
+    const label = prompt('Who is this review link for? (only you see this, e.g. "Church staff")', '');
+    if (label === null) return;
+    const r = await fetch('/api/share', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ plan_id: id, label }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) { alert(d.error || 'Could not make the link.'); return; }
+    const name = (planId ? (window._allProjects || []).find(p => p.id === id) : currentProject)?.name || 'project';
+    await copyText(reviewInvite(name, d.token), btn, 'Link copied!');
+    if (!btn) { alert('Review link made and copied. Paste it to the people reviewing the website.'); loadReviewLinks(); }
+  }
+
+  async function revokeReviewLink(token) {
+    if (!confirm('Turn off this review link? Anyone using it loses access straight away.')) return;
+    await fetch(`/api/share?token=${encodeURIComponent(token)}`, { method: 'DELETE' });
+    loadReviewLinks();
+  }
+
   // ── Project requests ─────────────────────────────────────────────────────
   const KIND_LABELS = { 'church-website': 'Church website', 'ministry-platform': 'Ministry or network platform', 'app-or-integration': 'App or integration', other: 'Something else' };
   const BUDGET_LABELS = { 'not-sure': 'Budget not sure', 'under-3k': 'Under $3,000', '3k-8k': '$3,000 – $8,000', '8k-20k': '$8,000 – $20,000', '20k-plus': 'Over $20,000' };
@@ -1881,7 +1938,7 @@
       document.getElementById('google-signin').style.display = '';
       document.getElementById('classic-intro').style.display = 'none';
     }
-    if (me && me.signedIn) return startMember(me);
+    if (me && me.signedIn && !/^R-/i.test(_codeParam || '')) return startMember(me);
     restoreSession();
   }
 

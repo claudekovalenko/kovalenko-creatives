@@ -1,5 +1,6 @@
 import { allProjects, findProjectByCode } from './_projects.js';
-import { isAdminRequest, makeProjectPass } from './_auth.js';
+import { isAdminRequest, makeProjectPass, makeReviewPass } from './_auth.js';
+import { ensureShareTable } from './share.js';
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -52,6 +53,14 @@ export async function onRequest(context) {
   const code = url.searchParams.get('code');
 
   const project = await findProjectByCode(context.env, code);
+  if (!project && /^R-/i.test(code || '')) {
+    // A review link: website notes only.
+    await ensureShareTable(context.env.DB);
+    const token = String(code).trim().toUpperCase();
+    const link = await context.env.DB.prepare('SELECT plan_id FROM portal_share_links WHERE token = ? AND revoked_at IS NULL').bind(token).first();
+    const p = link && (await allProjects(context.env))[link.plan_id];
+    if (p) return json({ id: p.id, name: p.name, client: p.client, code: token, role: 'reviewer', access: await makeReviewPass(context.env, p.id, token) });
+  }
   if (!project) return json({ error: 'Invalid project code' }, 404);
 
   return json({ id: project.id, name: project.name, client: project.client, code: project.code, access: await makeProjectPass(context.env, project.id) });

@@ -64,3 +64,27 @@ export async function projectFromRequest(request, env) {
   if (!exp || !planId || !sig || Number(exp) < Date.now()) return null;
   return sameString(await hmac(secret, 'project.' + planId + '.' + exp), sig) ? planId : null;
 }
+
+// Review links: a lower level of access for people who only review the website. Opening a review link
+// (code R-XXXX-XXXX-XXXX) gives a review pass that only allows the project's website notes and their
+// replies, never the plan, progress, chat, updates, history or meetings. Turning a link off in the portal
+// stops its passes at once, because every request checks the link is still active.
+export async function makeReviewPass(env, planId, token) {
+  const secret = projectSecret(env);
+  if (!secret) return null;
+  const exp = Date.now() + PROJECT_DAYS * 86400000;
+  return `${exp}.${planId}.${token}.${await hmac(secret, 'review.' + planId + '.' + token + '.' + exp)}`;
+}
+
+// The project id this request's review pass allows (if its link is still active), or null.
+export async function reviewFromRequest(request, env) {
+  const secret = projectSecret(env);
+  if (!secret || !env.DB) return null;
+  const parts = (request.headers.get('x-project-access') || '').split('.');
+  if (parts.length !== 4) return null;
+  const [exp, planId, token, sig] = parts;
+  if (!exp || !planId || !token || !sig || Number(exp) < Date.now()) return null;
+  if (!sameString(await hmac(secret, 'review.' + planId + '.' + token + '.' + exp), sig)) return null;
+  const row = await env.DB.prepare('SELECT plan_id FROM portal_share_links WHERE token = ? AND revoked_at IS NULL').bind(token).first().catch(() => null);
+  return row && row.plan_id === planId ? planId : null;
+}

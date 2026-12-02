@@ -1,4 +1,4 @@
-import { isAdminRequest, isNotesRequest, projectFromRequest } from './_auth.js';
+import { isAdminRequest, isNotesRequest, projectFromRequest, reviewFromRequest } from './_auth.js';
 import { memberFromRequest, sameOrigin } from './_members.js';
 
 const CORS = {
@@ -36,8 +36,11 @@ export async function onRequest(context) {
   const member = admin ? null : await memberFromRequest(request, env);
   const noAccess = () => json({ error: 'Open this project with its code first.' }, 401);
   const mayUse = planId => admin || (!!allowedPlan && planId === allowedPlan) || !!(member && member.projects.has(planId));
+  // Review links only reach the project's website notes and the replies to them.
+  const reviewPlan = admin || allowedPlan ? null : await reviewFromRequest(request, env);
+  const reviewOnly = planId => !mayUse(planId) && !!reviewPlan && planId === reviewPlan;
   // A change relying only on the sign-in cookie must come from this site.
-  if (member && !allowedPlan && request.method !== 'GET' && !sameOrigin(request)) return json({ error: 'Refused' }, 403);
+  if (member && !allowedPlan && !reviewPlan && request.method !== 'GET' && !sameOrigin(request)) return json({ error: 'Refused' }, 403);
   const notesAdmin = !admin && await isNotesRequest(request, env);
   if (notesAdmin && request.method === 'DELETE') {
     const r = await env.DB.prepare('SELECT kind FROM portal_posts WHERE id = ?').bind(new URL(request.url).searchParams.get('id')).first();
@@ -46,7 +49,7 @@ export async function onRequest(context) {
   // A Google-signed-in person always acts under their own account name.
   const caller = (member ? member.name : (request.headers.get('x-portal-name') || '')).trim().toLowerCase();
   const isIvan = n => String(n || '').trim().toLowerCase() === 'ivan';
-  const rowById = id => env.DB.prepare('SELECT author_name, urgency, kind, plan_id, body FROM portal_posts WHERE id = ?').bind(id).first();
+  const rowById = id => env.DB.prepare('SELECT author_name, urgency, kind, plan_id, body, task_id FROM portal_posts WHERE id = ?').bind(id).first();
   // Project history: the server records task changes itself, so the timeline can't be edited from a browser.
   const actor = () => (admin ? 'Ivan' : member ? member.name : (request.headers.get('x-portal-name') || '').trim().slice(0, 80) || 'Someone');
   const taskText = body => { try { return String(JSON.parse(body).text || '').slice(0, 300); } catch { return String(body || '').slice(0, 300); } };
@@ -62,12 +65,14 @@ export async function onRequest(context) {
     const task_id = url.searchParams.get('task_id');
 
     if (!plan_id) return json({ error: 'Missing plan_id' }, 400);
-    if (!mayUse(plan_id)) return noAccess();
+    const reviewing = reviewOnly(plan_id);
+    if (!mayUse(plan_id) && !(reviewing && ['sitenote', 'message'].includes(kind))) return noAccess();
 
     let sql = 'SELECT id, task_id, kind, author_name, body, urgency, created_at FROM portal_posts WHERE plan_id = ?';
     const params = [plan_id];
     // Suggestions from the studio assistant stay private to Ivan until he approves them.
     if (!admin) { sql += " AND NOT (urgency = 'pending' AND author_name = ?)"; params.push(ASSISTANT); }
+    if (reviewing && kind === 'message') { sql += " AND task_id IN (SELECT id FROM portal_posts WHERE plan_id = ? AND kind = 'sitenote')"; params.push(plan_id); }
     if (kind) { sql += ' AND kind = ?'; params.push(kind); }
     if (task_id) { sql += ' AND task_id = ?'; params.push(task_id); }
     sql += ' ORDER BY created_at ASC LIMIT 500';
@@ -85,7 +90,9 @@ export async function onRequest(context) {
     const { plan_id, body, kind, task_id, urgency, id: clientId } = data;
     const author_name = member ? member.name : data.author_name;
     if (!plan_id || !author_name || !body || !kind) return json({ error: 'Missing fields' }, 400);
-    if (!mayUse(plan_id)) return noAccess();
+    const parent = kind === 'message' && task_id ? await rowById(task_id) : null;
+    const replyToNote = !!parent && parent.kind === 'sitenote' && parent.plan_id === plan_id;
+    if (!mayUse(plan_id) && !(reviewOnly(plan_id) && (kind === 'sitenote' || replyToNote))) return noAccess();
     if (String(body).length > 20000 || String(author_name).length > 80) return json({ error: 'Too long' }, 413);
     if (!['message', 'update', 'idea', 'task', 'link', 'sitenote'].includes(kind)) return json({ error: 'Invalid kind' }, 400);
 
@@ -101,7 +108,7 @@ export async function onRequest(context) {
       ? new Date(data.created_at).toISOString() : new Date().toISOString();
 
     const existing = await env.DB.prepare('SELECT plan_id FROM portal_posts WHERE id = ?').bind(id).first();
-    if (existing) return mayUse(existing.plan_id) ? json({ id, existed: true }, 200) : noAccess();
+    if (existing) return mayUse(existing.plan_id) || reviewOnly(existing.plan_id) ? json({ id, existed: true }, 200) : noAccess();
     await env.DB.prepare(
       'INSERT INTO portal_posts (id, plan_id, task_id, kind, author_name, body, urgency, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
     ).bind(id, plan_id, task_id || null, kind, author_name, body, safeUrgency || 'open', created_at).run();
@@ -120,7 +127,7 @@ export async function onRequest(context) {
     if (!urgency && !body) return json({ error: 'Missing urgency or body' }, 400);
     const row = await rowById(id);
     if (!row) return json({ error: 'Not found' }, 404);
-    if (!mayUse(row.plan_id)) return noAccess();
+    if (!mayUse(row.plan_id) && !(reviewOnly(row.plan_id) && row.kind === 'sitenote')) return noAccess();
     if (row.kind === 'history') return json({ error: 'History cannot be changed' }, 403);
     if (!admin) {
       if (row.urgency === 'pending' || urgency === 'pending') return forbidden();
@@ -143,7 +150,8 @@ export async function onRequest(context) {
     const id = url.searchParams.get('id');
     if (!id) return json({ error: 'Missing id' }, 400);
     const target = await rowById(id);
-    if (target && !mayUse(target.plan_id)) return noAccess();
+    const noteReply = target && target.kind === 'message' && target.task_id && (await rowById(target.task_id))?.kind === 'sitenote';
+    if (target && !mayUse(target.plan_id) && !(reviewOnly(target.plan_id) && (target.kind === 'sitenote' || noteReply))) return noAccess();
     if (target && target.kind === 'history' && !admin) return json({ error: 'History cannot be changed' }, 403);
     if (!admin) {
       const row = target;

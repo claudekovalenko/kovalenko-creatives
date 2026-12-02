@@ -11,6 +11,7 @@ import * as googleBack from '../functions/api/auth/callback.js';
 import * as logout from '../functions/api/auth/logout.js';
 import * as meetings from '../functions/api/meetings.js';
 import * as requests from '../functions/api/requests.js';
+import * as share from '../functions/api/share.js';
 
 process.removeAllListeners('warning');
 const sqlite = new DatabaseSync(':memory:');
@@ -196,6 +197,31 @@ check(job && job.status === 'queued' && JSON.parse(job.input).details.includes('
 const sent2 = await call(requests, '/api/requests', { method: 'POST', headers: S, body: { ...ask, org: 'Grace Youth' } });
 await call(requests, `/api/requests?id=${sent2.data.id}`, { method: 'PATCH', headers: A, body: { action: 'decline', reason: 'Fully booked until spring' } });
 check((await call(requests, '/api/requests', { headers: S })).data.requests.find(q => q.id === sent2.data.id)?.status === 'declined', 'a declined request shows as declined to the requester');
+
+// Review links: website notes only.
+check((await call(share, '/api/share', { method: 'POST', headers: P, body: { plan_id: 'jpn-mvp' } })).status === 403, 'clients cannot make review links');
+const link = await call(share, '/api/share', { method: 'POST', headers: A, body: { plan_id: 'jpn-mvp', label: 'Staff' } });
+check(link.status === 201 && /^R-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(link.data.token), 'Ivan makes a review link with a long random code');
+const rv = (await call(projects, `/api/projects?code=${link.data.token}`)).data;
+check(rv?.id === 'jpn-mvp' && rv.role === 'reviewer', 'a review link opens the project as a reviewer');
+const R = { 'X-Project-Access': rv.access, 'X-Portal-Name': 'Reviewer' };
+await call(posts, '/api/posts', { method: 'POST', headers: A, body: { plan_id: 'jpn-mvp', author_name: 'Ivan', body: '{"text":"Fix header"}', kind: 'sitenote', id: 'sn1' } });
+await call(posts, '/api/posts', { method: 'POST', headers: A, body: { plan_id: 'jpn-mvp', author_name: 'Ivan', body: 'On it', kind: 'message', task_id: 'sn1', id: 'snr1' } });
+check((await call(posts, '/api/posts?plan_id=jpn-mvp&kind=sitenote', { headers: R })).data.some(n => n.id === 'sn1'), 'a reviewer sees the website notes');
+const rmsgs = (await call(posts, '/api/posts?plan_id=jpn-mvp&kind=message', { headers: R })).data;
+check(rmsgs.some(m => m.id === 'snr1') && !rmsgs.some(m => m.id === 'p1' || m.id === 'c1'), 'a reviewer sees replies to notes but not the project chat');
+for (const k of ['task', 'update', 'history', 'idea', 'link']) check((await call(posts, `/api/posts?plan_id=jpn-mvp&kind=${k}`, { headers: R })).status === 401, `a reviewer cannot see ${k}s`);
+check((await call(posts, '/api/posts?plan_id=jpn-mvp', { headers: R })).status === 401, 'a reviewer cannot read everything at once');
+check((await call(meetings, '/api/meetings?plan_id=jpn-mvp', { headers: R })).status === 401, 'a reviewer cannot see meetings');
+check((await call(posts, '/api/posts', { method: 'POST', headers: R, body: { plan_id: 'jpn-mvp', author_name: 'Reviewer', body: '{"text":"Bigger logo"}', kind: 'sitenote' } })).status === 201, 'a reviewer can add a website note');
+check((await call(posts, '/api/posts', { method: 'POST', headers: R, body: { plan_id: 'jpn-mvp', author_name: 'Reviewer', body: 'thanks', kind: 'message', task_id: 'sn1' } })).status === 201, 'a reviewer can reply to a note');
+check((await call(posts, '/api/posts', { method: 'POST', headers: R, body: { plan_id: 'jpn-mvp', author_name: 'Reviewer', body: 'hi', kind: 'message' } })).status === 401, 'a reviewer cannot post in the project chat');
+check((await call(posts, '/api/posts', { method: 'POST', headers: R, body: { plan_id: 'jpn-mvp', author_name: 'Reviewer', body: '{"text":"x"}', kind: 'task' } })).status === 401, 'a reviewer cannot add tasks');
+check((await call(posts, '/api/posts?id=p1', { method: 'DELETE', headers: { ...R, 'X-Portal-Name': 'Ivan' } })).status === 401, 'a reviewer cannot delete chat messages');
+check((await call(posts, '/api/posts?plan_id=oahu-seminary&kind=sitenote', { headers: R })).status === 401, 'a review link only reaches its own project');
+await call(share, `/api/share?token=${link.data.token}`, { method: 'DELETE', headers: A });
+check((await call(posts, '/api/posts?plan_id=jpn-mvp&kind=sitenote', { headers: R })).status === 401, 'turning a link off stops access straight away');
+check((await call(projects, `/api/projects?code=${link.data.token}`)).status === 404, 'a turned-off link no longer opens');
 
 for (const p of passes) console.log(`  ok    ${p}`);
 for (const f of failures) console.log(`  FAIL  ${f}`);

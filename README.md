@@ -179,3 +179,16 @@ The studio assistant is an hourly Claude scheduled task that uses the Cloudflare
 "Studio assistant". These suggestions are hidden from clients by the API until the owner approves them in
 the project or from **Needs your attention**. The assistant never messages clients, never changes or
 deletes existing rows, and never approves anything itself.
+
+## Review links (two levels of access)
+
+- **Collaborators** open a project with its project code or invite link. They see everything: plan,
+  progress, edits and notes, comments, updates, history and meetings.
+- **Reviewers** open a project with a review link (code `R-XXXX-XXXX-XXXX`). They see only the website and
+  the **Edits & notes** list. They can pin notes on the website, add edits, and reply to notes. The API
+  refuses everything else: tasks, chat, updates, history, ideas, links and meetings.
+
+Make a review link from the dashboard (**Review link** on a project, copied straight to the clipboard) or
+inside a project under **Edits & notes → Review links**. Each link has a label that only the owner sees.
+**Turn off** stops a link straight away, because every request checks that the link is still active.
+Links are stored in `portal_share_links`.
