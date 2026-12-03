@@ -72,7 +72,7 @@ export async function onRequest(context) {
     const params = [plan_id];
     // Suggestions from the studio assistant stay private to Ivan until he approves them.
     if (!admin) { sql += " AND NOT (urgency = 'pending' AND author_name = ?)"; params.push(ASSISTANT); }
-    if (reviewing && kind === 'message') { sql += " AND task_id IN (SELECT id FROM portal_posts WHERE plan_id = ? AND kind = 'sitenote')"; params.push(plan_id); }
+    if (reviewing && kind === 'message') { sql += " AND (task_id = 'review' OR task_id IN (SELECT id FROM portal_posts WHERE plan_id = ? AND kind = 'sitenote'))"; params.push(plan_id); }
     if (kind) { sql += ' AND kind = ?'; params.push(kind); }
     if (task_id) { sql += ' AND task_id = ?'; params.push(task_id); }
     sql += ' ORDER BY created_at ASC LIMIT 500';
@@ -91,7 +91,7 @@ export async function onRequest(context) {
     const author_name = member ? member.name : data.author_name;
     if (!plan_id || !author_name || !body || !kind) return json({ error: 'Missing fields' }, 400);
     const parent = kind === 'message' && task_id ? await rowById(task_id) : null;
-    const replyToNote = !!parent && parent.kind === 'sitenote' && parent.plan_id === plan_id;
+    const replyToNote = (!!parent && parent.kind === 'sitenote' && parent.plan_id === plan_id) || (kind === 'message' && task_id === 'review');
     if (!mayUse(plan_id) && !(reviewOnly(plan_id) && (kind === 'sitenote' || replyToNote))) return noAccess();
     if (String(body).length > 20000 || String(author_name).length > 80) return json({ error: 'Too long' }, 413);
     if (!['message', 'update', 'idea', 'task', 'link', 'sitenote'].includes(kind)) return json({ error: 'Invalid kind' }, 400);
@@ -150,7 +150,7 @@ export async function onRequest(context) {
     const id = url.searchParams.get('id');
     if (!id) return json({ error: 'Missing id' }, 400);
     const target = await rowById(id);
-    const noteReply = target && target.kind === 'message' && target.task_id && (await rowById(target.task_id))?.kind === 'sitenote';
+    const noteReply = target && target.kind === 'message' && target.task_id && (target.task_id === 'review' || (await rowById(target.task_id))?.kind === 'sitenote');
     if (target && !mayUse(target.plan_id) && !(reviewOnly(target.plan_id) && (target.kind === 'sitenote' || noteReply))) return noAccess();
     if (target && target.kind === 'history' && !admin) return json({ error: 'History cannot be changed' }, 403);
     if (!admin) {

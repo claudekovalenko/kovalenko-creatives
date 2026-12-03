@@ -185,7 +185,8 @@ deletes existing rows, and never approves anything itself.
 - **Collaborators** open a project with its project code or invite link. They see everything: plan,
   progress, edits and notes, comments, updates, history and meetings.
 - **Reviewers** open a project with a review link (code `R-XXXX-XXXX-XXXX`). They see only the website and
-  the **Edits & notes** list. They can pin notes on the website, add edits, and reply to notes. The API
+  the **Edits & notes** tab. They can pin notes on the website, add edits, reply to notes, and comment in
+  **Comments on the website** (messages with task_id `review`, which the whole project team also sees). The API
   refuses everything else: tasks, chat, updates, history, ideas, links and meetings.
 
 Make a review link from the dashboard (**Review link** on a project, copied straight to the clipboard) or

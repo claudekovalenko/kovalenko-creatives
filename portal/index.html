@@ -178,6 +178,11 @@
     .review-link code { font-family: var(--mono); font-size: 12px; color: var(--muted); }
     .review-link .grow { flex: 1; min-width: 120px; }
     .reviewer #tabs { display: none; }
+    .review-msg { padding: 8px 0; border-top: 1px solid var(--border); font-size: 14px; line-height: 1.55; }
+    .review-msg:first-child { border-top: 0; padding-top: 0; }
+    .review-msg-meta { font-size: 12px; color: var(--muted); margin-bottom: 2px; display: flex; gap: 8px; align-items: center; }
+    .review-msg-body { white-space: pre-wrap; overflow-wrap: anywhere; }
+    #review-chat { margin-bottom: 10px; max-height: 360px; overflow-y: auto; }
     .req-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
     .meeting { display: grid; gap: 4px; padding: 10px 0; border-top: 1px solid var(--border); }
     .meeting:first-child { border-top: 0; padding-top: 2px; }
@@ -477,6 +482,14 @@
       <div class="idea-compose">
         <textarea id="edit-input" rows="2" placeholder="e.g. Make the Know God button bigger on the home page" oninput="autoGrow(this)"></textarea>
         <button class="btn-save-task" id="edit-btn" onclick="addEdit()">Add edit</button>
+      </div>
+    </div>
+    <div class="top-card" id="review-chat-card">
+      <div class="top-card-label">Comments on the website <span class="top-card-sub">general thoughts about the site · everyone reviewing it sees these</span></div>
+      <div id="review-chat"><div class="empty-state" style="padding:4px 0;font-size:13px">Loading…</div></div>
+      <div class="idea-compose">
+        <textarea id="review-chat-input" rows="2" maxlength="5000" placeholder="e.g. Overall it feels clean. Could the photos be warmer?" oninput="autoGrow(this)"></textarea>
+        <button class="btn-save-task" id="review-chat-btn" onclick="postReviewComment()">Comment</button>
       </div>
     </div>
     <div class="top-card" id="review-links-card" style="display:none">
@@ -922,7 +935,8 @@
     document.getElementById('portal-screen').classList.toggle('reviewer', reviewer);
     document.getElementById('project-label').textContent = reviewer ? 'Website review' : 'Your Project';
     document.getElementById('review-links-card').style.display = isAdmin() ? '' : 'none';
-    if (reviewer) { showTab('sitenotes'); return; }
+    loadReviewChat();
+    if (reviewer) { showTab('sitenotes'); pollTimer = setInterval(loadReviewChat, 15000); return; }
     loadComments();
     loadHighlights();
     loadLinks();
@@ -1803,10 +1817,42 @@
     loadMeetings();
   }
 
+  // ── Comments on the website (review thread) ──────────────────────────────
+  async function loadReviewChat() {
+    const el = document.getElementById('review-chat');
+    try {
+      const r = await fetch(`/api/posts?plan_id=${currentProject.id}&kind=message&task_id=review`);
+      const msgs = r.ok ? await r.json() : [];
+      el.innerHTML = msgs.length ? msgs.map(m => `<div class="review-msg">
+          <div class="review-msg-meta"><b>${esc(m.author_name)}</b><span>${esc(fmt(m.created_at))}</span>${m.author_name === currentUser || isAdmin() ? `<button class="chat-del" style="margin-left:auto" onclick="deleteReviewComment('${esc(m.id)}')" title="Delete">✕</button>` : ''}</div>
+          <div class="review-msg-body">${linkify(m.body)}</div></div>`).join('')
+        : '<div class="empty-state" style="padding:4px 0;font-size:13px">No comments yet.</div>';
+      el.scrollTop = el.scrollHeight;
+    } catch { el.innerHTML = '<div class="empty-state" style="padding:4px 0;font-size:13px">Could not load comments.</div>'; }
+  }
+
+  async function postReviewComment() {
+    const input = document.getElementById('review-chat-input');
+    const body = input.value.trim();
+    if (!body) return;
+    const btn = document.getElementById('review-chat-btn');
+    btn.disabled = true;
+    try {
+      const r = await fetch('/api/posts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ plan_id: currentProject.id, kind: 'message', task_id: 'review', author_name: currentUser, body }) });
+      if (r.ok) { input.value = ''; loadReviewChat(); } else alert('Could not post the comment.');
+    } finally { btn.disabled = false; }
+  }
+
+  async function deleteReviewComment(id) {
+    if (!confirm('Delete this comment?')) return;
+    await fetch(`/api/posts?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
+    loadReviewChat();
+  }
+
   // ── Review links ─────────────────────────────────────────────────────────
   const reviewUrl = token => `${location.origin}/portal/?code=${encodeURIComponent(token)}`;
   function reviewInvite(name, token) {
-    return `Hi! Here is a link to review the website for ${name} and leave notes on it:\n${reviewUrl(token)}\n\nEnter your name to open it. Then tap "Open the website in note mode" and click anywhere on the page to pin a note, or just type the change you'd like.\n\nIvan`;
+    return `Hi! Here is a link to review ${name} and leave notes and comments on the website:\n${reviewUrl(token)}\n\nEnter your name to open it. Then tap "Open the website in note mode" and click anywhere on the page to pin a note, or just type the change you'd like.\n\nIvan`;
   }
   async function copyText(text, btn, done = 'Copied!') {
     try { await navigator.clipboard.writeText(text); if (btn) { const t = btn.textContent; btn.textContent = done; setTimeout(() => btn.textContent = t, 2000); } }

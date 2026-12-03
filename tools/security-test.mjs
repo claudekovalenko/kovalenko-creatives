@@ -219,6 +219,12 @@ check((await call(posts, '/api/posts', { method: 'POST', headers: R, body: { pla
 check((await call(posts, '/api/posts', { method: 'POST', headers: R, body: { plan_id: 'jpn-mvp', author_name: 'Reviewer', body: '{"text":"x"}', kind: 'task' } })).status === 401, 'a reviewer cannot add tasks');
 check((await call(posts, '/api/posts?id=p1', { method: 'DELETE', headers: { ...R, 'X-Portal-Name': 'Ivan' } })).status === 401, 'a reviewer cannot delete chat messages');
 check((await call(posts, '/api/posts?plan_id=oahu-seminary&kind=sitenote', { headers: R })).status === 401, 'a review link only reaches its own project');
+const rc = await call(posts, '/api/posts', { method: 'POST', headers: R, body: { plan_id: 'jpn-mvp', author_name: 'Reviewer', body: 'Looks clean overall', kind: 'message', task_id: 'review' } });
+check(rc.status === 201, 'a reviewer can leave a comment on the website');
+const rthread = (await call(posts, '/api/posts?plan_id=jpn-mvp&kind=message&task_id=review', { headers: R })).data;
+check(rthread.some(m => m.id === rc.data.id), 'reviewers see the website comments');
+check((await call(posts, '/api/posts?plan_id=jpn-mvp&kind=message&task_id=review', { headers: P })).data.some(m => m.id === rc.data.id), 'collaborators see the website comments too');
+check((await call(posts, '/api/posts?plan_id=jpn-mvp&kind=message', { headers: R })).data.every(m => m.task_id), 'website comments never expose the project chat');
 await call(share, `/api/share?token=${link.data.token}`, { method: 'DELETE', headers: A });
 check((await call(posts, '/api/posts?plan_id=jpn-mvp&kind=sitenote', { headers: R })).status === 401, 'turning a link off stops access straight away');
 check((await call(projects, `/api/projects?code=${link.data.token}`)).status === 404, 'a turned-off link no longer opens');
