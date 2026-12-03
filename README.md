@@ -189,8 +189,9 @@ deletes existing rows, and never approves anything itself.
   **Comments on the website** (messages with task_id `review`, which the whole project team also sees). The API
   refuses everything else: tasks, chat, updates, history, ideas, links and meetings.
 
-Use **Share link ▾** on a project (on the dashboard, or next to the project name inside it): **Collaborator
-link** copies the full-access invite, **Reviewer link** makes and copies a new review link. Review links are also
-listed inside a project under **Edits & notes → Review links**. Each link has a label that only the owner sees.
-**Turn off** stops a link straight away, because every request checks that the link is still active.
+Each project has one reviewer link that all reviewers share. Use **Share link ▾** on a project (on the
+dashboard, or next to the project name inside it): **Collaborator link** copies the full-access invite, and
+**Reviewer link** copies the reviewer link, making it the first time. It also appears inside the project under
+**Edits & notes → Reviewer link**, where **Turn off** stops it straight away (every request checks that the
+link is still active). After turning it off, the next **Reviewer link** makes a new one.
 Links are stored in `portal_share_links`.

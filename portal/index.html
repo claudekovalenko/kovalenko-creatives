@@ -506,9 +506,9 @@
       </div>
     </div>
     <div class="top-card" id="review-links-card" style="display:none">
-      <div class="top-card-label">Review links <span class="top-card-sub">people with a review link see only the website and these notes, not the plan or progress</span></div>
+      <div class="top-card-label">Reviewer link <span class="top-card-sub">one link for all reviewers · they see only the website, notes and comments, not the plan or progress</span></div>
       <div id="review-links"></div>
-      <button class="btn-task-comments" style="margin-top:8px" onclick="newReviewLink()">+ New review link</button>
+      <button class="btn-task-comments" id="new-review-btn" style="margin-top:8px" onclick="newReviewLink(null, this)">Make reviewer link</button>
     </div>
     <div id="sitenotes-list"><div class="empty-state">Loading…</div></div>
   </div>
@@ -1904,26 +1904,25 @@
     const r = await fetch(`/api/share?plan_id=${encodeURIComponent(currentProject.id)}`).catch(() => null);
     const { links = [] } = r && r.ok ? await r.json() : {};
     el.innerHTML = links.length ? links.map(l => `<div class="review-link">
-        <span class="grow"><b>${esc(l.label || 'Review link')}</b> <code>${esc(l.token)}</code></span>
+        <span class="grow"><b>Reviewer link</b> <code>${esc(l.token)}</code></span>
         <button class="btn-task-comments" onclick="copyText(reviewInvite(currentProject.name, '${esc(l.token)}'), this)">Copy</button>
         <button class="btn-task-comments" onclick="revokeReviewLink('${esc(l.token)}')">Turn off</button>
-      </div>`).join('') : '<div class="empty-state" style="padding:4px 0;font-size:13px">No review links yet.</div>';
+      </div>`).join('') : '<div class="empty-state" style="padding:4px 0;font-size:13px">No reviewer link yet.</div>';
+    document.getElementById('new-review-btn').style.display = links.length ? 'none' : '';
   }
 
   async function newReviewLink(planId, btn) {
     const id = planId || currentProject.id;
-    const label = prompt('Who is this review link for? (only you see this, e.g. "Church staff")', '');
-    if (label === null) return;
-    const r = await fetch('/api/share', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ plan_id: id, label }) });
+    const r = await fetch('/api/share', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ plan_id: id }) });
     const d = await r.json().catch(() => ({}));
     if (!r.ok) { alert(d.error || 'Could not make the link.'); return; }
     const name = (planId ? (window._allProjects || []).find(p => p.id === id) : currentProject)?.name || 'project';
     await copyText(reviewInvite(name, d.token), btn, 'Reviewer link copied!');
-    if (!btn) { alert('Review link made and copied. Paste it to the people reviewing the website.'); loadReviewLinks(); }
+    if (currentProject?.id === id && document.getElementById("review-links")) loadReviewLinks();
   }
 
   async function revokeReviewLink(token) {
-    if (!confirm('Turn off this review link? Anyone using it loses access straight away.')) return;
+    if (!confirm('Turn off the reviewer link? Everyone using it loses access straight away. You can make a new one afterwards.')) return;
     await fetch(`/api/share?token=${encodeURIComponent(token)}`, { method: 'DELETE' });
     loadReviewLinks();
   }

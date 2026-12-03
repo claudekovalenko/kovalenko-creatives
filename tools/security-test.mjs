@@ -202,6 +202,7 @@ check((await call(requests, '/api/requests', { headers: S })).data.requests.find
 check((await call(share, '/api/share', { method: 'POST', headers: P, body: { plan_id: 'jpn-mvp' } })).status === 403, 'clients cannot make review links');
 const link = await call(share, '/api/share', { method: 'POST', headers: A, body: { plan_id: 'jpn-mvp', label: 'Staff' } });
 check(link.status === 201 && /^R-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(link.data.token), 'Ivan makes a review link with a long random code');
+check((await call(share, '/api/share', { method: 'POST', headers: A, body: { plan_id: 'jpn-mvp' } })).data.token === link.data.token, 'all reviewers share one link per project');
 const rv = (await call(projects, `/api/projects?code=${link.data.token}`)).data;
 check(rv?.id === 'jpn-mvp' && rv.role === 'reviewer', 'a review link opens the project as a reviewer');
 const R = { 'X-Project-Access': rv.access, 'X-Portal-Name': 'Reviewer' };
@@ -228,6 +229,8 @@ check((await call(posts, '/api/posts?plan_id=jpn-mvp&kind=message', { headers: R
 await call(share, `/api/share?token=${link.data.token}`, { method: 'DELETE', headers: A });
 check((await call(posts, '/api/posts?plan_id=jpn-mvp&kind=sitenote', { headers: R })).status === 401, 'turning a link off stops access straight away');
 check((await call(projects, `/api/projects?code=${link.data.token}`)).status === 404, 'a turned-off link no longer opens');
+const fresh = await call(share, '/api/share', { method: 'POST', headers: A, body: { plan_id: 'jpn-mvp' } });
+check(fresh.data.token !== link.data.token, 'after turning a link off, a new reviewer link is made');
 
 for (const p of passes) console.log(`  ok    ${p}`);
 for (const f of failures) console.log(`  FAIL  ${f}`);

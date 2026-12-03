@@ -1,7 +1,7 @@
 // Review links (owner only). A review link lets someone see and add website notes for one project,
 // and nothing else.
 //   GET ?plan_id=      active review links for the project
-//   POST {plan_id, label}   make a new link
+//   POST {plan_id}     the project's reviewer link (one shared link per project; made the first time)
 //   DELETE ?token=     turn a link off (anyone using it loses access straight away)
 import { isAdminRequest } from './_auth.js';
 import { getProject } from './_projects.js';
@@ -36,6 +36,9 @@ export async function onRequest({ request, env }) {
     let data = {};
     try { data = await request.json(); } catch { return json({ error: 'Invalid JSON' }, 400); }
     if (!(await getProject(env, data.plan_id))) return json({ error: 'Unknown project' }, 400);
+    const current = await env.DB.prepare('SELECT token FROM portal_share_links WHERE plan_id = ? AND revoked_at IS NULL ORDER BY created_at DESC LIMIT 1')
+      .bind(data.plan_id).first();
+    if (current) return json({ token: current.token });
     const token = newReviewToken();
     await env.DB.prepare('INSERT INTO portal_share_links (token, plan_id, label, created_at) VALUES (?, ?, ?, ?)')
       .bind(token, data.plan_id, String(data.label || '').trim().slice(0, 80) || null, new Date().toISOString()).run();
