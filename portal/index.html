@@ -1517,6 +1517,10 @@
     'nn-reading': 'https://claudekovalenko.github.io/neighbors-and-nations-reading/',
     'redeemer-kona': 'https://claudekovalenko.github.io/redeemer-church-kona/',
   };
+  // Sites that have the pin-a-note widget (notes.js) installed. Other sites open as a plain link,
+  // because extra codes in the address can break their own page routing.
+  const NOTE_MODE_SITES = new Set(['jpn-mvp']);
+  const hasNoteMode = () => NOTE_MODE_SITES.has(currentProject?.id);
   const PROJECT_LINKS = {
     'oahu-seminary': [{ id: 'link-site', label: 'Oahu Theological Seminary website', url: 'https://claudekovalenko.github.io/oahu-theological-seminary/', version: 'current' }],
     'nn-website': [{ id: 'link-site', label: 'Neighbors & Nations website', url: 'https://claudekovalenko.github.io/neighbors-and-nations/', version: 'current' }],
@@ -1529,6 +1533,7 @@
   let SITE_URL = PROJECT_SITES['jpn-mvp'];
   function noteModeUrl(url, id) {
     const u = new URL(url || SITE_URL);
+    if (!hasNoteMode()) return u.toString();
     if (currentProject.code) u.searchParams.set('kcnotes', currentProject.code);
     if (id) u.hash = 'kcnote-' + id;
     return u.toString();
@@ -1540,16 +1545,23 @@
       const r = await fetch('/api/notes-token', { method: 'POST' });
       if (r.ok) notesTok = (await r.json()).token;
     }
-    const withTok = (u, id) => notesTok && !id ? u + '#kcadmin=' + notesTok : u;
+    const withTok = (u, id) => notesTok && !id && hasNoteMode() ? u + '#kcadmin=' + notesTok : u;
     const openEl = document.getElementById('sitenotes-open');
     const ctaOpen = document.getElementById('edits-cta-open');
     for (const a of [openEl, ctaOpen]) {
       a.style.display = SITE_URL ? '' : 'none';
       if (SITE_URL) a.href = withTok(noteModeUrl(SITE_URL));
     }
-    document.querySelector('#edits-cta .edits-cta-text').textContent = SITE_URL
-      ? 'Open your website and pin a note right where the change goes, or just type it here.'
-      : 'Type the change you want below. Everyone on the project sees the list.';
+    document.querySelector('#edits-cta .edits-cta-text').textContent = !SITE_URL
+      ? 'Type the change you want below. Everyone on the project sees the list.'
+      : hasNoteMode() ? 'Open your website and pin a note right where the change goes, or just type it here.'
+      : 'Open your website to look around, then type the change you want here. Mention the page so it is easy to find.';
+    ctaOpen.textContent = hasNoteMode() ? 'Open my website to add notes ↗' : 'Open my website ↗';
+    openEl.textContent = hasNoteMode() ? 'Open the website in note mode ↗' : 'Open the website ↗';
+    openEl.closest('.top-card').querySelector('.top-card-label').textContent = hasNoteMode() ? 'Leave notes right on the website' : 'Look at the website';
+    openEl.closest('.top-card').querySelector('p').innerHTML = hasNoteMode()
+      ? 'Open the website with this link, click <b>Leave a note</b> in the bottom corner, then click anywhere on the page to pin a note there.'
+      : 'Open the website in a new tab, then add each change below. Mention which page it is on.';
     const [notes, msgs] = await Promise.all([
       fetch(`/api/posts?plan_id=${currentProject.id}&kind=sitenote`).then(r => r.json()),
       fetch(`/api/posts?plan_id=${currentProject.id}&kind=message`).then(r => r.json()),

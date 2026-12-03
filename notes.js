@@ -9,7 +9,7 @@
   var codeParam = params.get('kcnotes');
   var focusId = (location.hash.match(/^#kcnote-(.+)$/) || [])[1];
   var adminHash = (location.hash.match(/^#kcadmin=([0-9]+\.[0-9a-f]+)$/) || [])[1];
-  if (adminHash) history.replaceState(null, '', location.pathname + location.search);
+  if (adminHash || focusId) history.replaceState(null, '', location.pathname + location.search);
   var session = null;
   var root, pinsLayer, mode = false, notes = [];
   try { session = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
