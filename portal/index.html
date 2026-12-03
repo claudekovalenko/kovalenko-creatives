@@ -173,6 +173,19 @@
     .req-status.accepted { color: var(--accent); border-color: var(--accent); }
     .req-details { font-size: 14px; line-height: 1.55; margin-top: 6px; white-space: pre-wrap; overflow-wrap: anywhere; }
     .req-meta { font-size: 12px; color: var(--muted); margin-top: 6px; }
+    .project-title-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .share-menu { position: relative; }
+    .share-menu > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 6px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; color: var(--text); background: var(--bg); white-space: nowrap; }
+    .share-menu > summary::-webkit-details-marker { display: none; }
+    .share-menu[open] > summary { border-color: var(--accent); }
+    .share-pop { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; width: min(300px, calc(100vw - 32px)); background: #161b22; border: 1px solid var(--border); border-radius: 12px; padding: 6px; box-shadow: 0 12px 32px rgba(0,0,0,.45); }
+    .dash-list:has(.share-menu[open]) { overflow: visible; }
+    #project-share .share-pop { left: 0; right: auto; }
+    .share-opt { display: block; width: 100%; text-align: left; background: none; border: 0; color: var(--text); padding: 10px 12px; border-radius: 8px; cursor: pointer; font: inherit; }
+    .share-opt:hover, .share-opt:focus-visible { background: rgba(255,255,255,.05); }
+    .share-opt b { display: block; font-size: 14px; }
+    .share-opt small { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; line-height: 1.4; }
+    .share-opt .lvl { font-family: var(--mono); font-size: 10px; letter-spacing: .05em; text-transform: uppercase; margin-left: 6px; color: var(--accent); }
     .review-link { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 8px 0; border-top: 1px solid var(--border); font-size: 14px; }
     .review-link:first-child { border-top: 0; }
     .review-link code { font-family: var(--mono); font-size: 12px; color: var(--muted); }
@@ -359,7 +372,7 @@
       <div class="error-msg" id="google-error"></div>
       <div class="login-or"><span>or use your name and code</span></div>
     </div>
-    <p id="classic-intro">Sign in with your name and the project code Ivan sent you. Ivan: your password is enough, no code needed.</p>
+    <p id="classic-intro">Sign in with your name and the project code Ivan sent you.</p>
     <div class="field">
       <label>YOUR NAME</label>
       <input id="input-name" type="text" placeholder="Your name" autocomplete="off" oninput="document.getElementById('pw-field').style.display = this.value.trim().toLowerCase() === 'ivan' ? 'block' : 'none'">
@@ -438,7 +451,7 @@
 <div id="portal-screen">
   <div class="project-header">
     <div class="project-label" id="project-label">Your Project</div>
-    <div class="project-title" id="project-name"></div>
+    <div class="project-title-row"><div class="project-title" id="project-name"></div><span id="project-share"></span></div>
   </div>
 
   <div class="tabs" id="tabs">
@@ -853,8 +866,7 @@
           <div class="dash-sub">${pct === null ? 'Not started' : pct + '% done'}${attention ? '' : ' · all quiet'}</div>
         </div>
         ${attention ? `<span class="dash-flag">${attention} to review</span>` : ''}
-        <button class="btn-task-comments" onclick="event.stopPropagation();copyInvite('${esc(p.id)}', this)">Copy invite</button>
-        <button class="btn-task-comments" onclick="event.stopPropagation();newReviewLink('${esc(p.id)}', this)">Review link</button>
+        ${shareMenu(p.id)}
       </div>`;
     }).join('') || '<div class="empty-state">No projects yet.</div>';
     window._allProjects = projects;
@@ -935,6 +947,7 @@
     document.getElementById('portal-screen').classList.toggle('reviewer', reviewer);
     document.getElementById('project-label').textContent = reviewer ? 'Website review' : 'Your Project';
     document.getElementById('review-links-card').style.display = isAdmin() ? '' : 'none';
+    document.getElementById('project-share').innerHTML = isAdmin() ? shareMenu(currentProject.id) : '';
     loadReviewChat();
     if (reviewer) { showTab('sitenotes'); pollTimer = setInterval(loadReviewChat, 15000); return; }
     loadComments();
@@ -1849,6 +1862,33 @@
     loadReviewChat();
   }
 
+  // ── Share menu: two levels of link ───────────────────────────────────────
+  function shareMenu(id) {
+    return `<details class="share-menu" onclick="event.stopPropagation()">
+      <summary>Share link ▾</summary>
+      <div class="share-pop">
+        <button class="share-opt" onclick="shareLink(event, '${esc(id)}', 'full')"><b>Collaborator link<span class="lvl">Full access</span></b><small>Plan, progress, comments, updates, history, meetings and website notes</small></button>
+        <button class="share-opt" onclick="shareLink(event, '${esc(id)}', 'review')"><b>Reviewer link<span class="lvl">Website only</span></b><small>Just the website, notes and comments on it. No plan or progress</small></button>
+      </div></details>`;
+  }
+
+  async function shareLink(ev, id, level) {
+    ev.stopPropagation();
+    const menu = ev.target.closest('.share-menu');
+    const summary = menu.querySelector('summary');
+    menu.open = false;
+    if (level === 'full') {
+      const p = (window._allProjects || []).find(x => x.id === id) || (currentProject?.id === id ? currentProject : null);
+      if (!p || !p.code) return alert('Open the project from All projects first.');
+      const link = `${location.origin}/portal/?code=${encodeURIComponent(p.code)}`;
+      await copyText(`Hi! Here's your project portal for ${p.name}:\n${link}\n\nEnter your name to sign in (the project code ${p.code} is already filled in). You'll see the plan and progress, can leave notes and ideas, and can message me there.\n\nIvan`, summary, 'Collaborator link copied!');
+    } else {
+      await newReviewLink(id, summary);
+      if (currentProject?.id === id) loadReviewLinks();
+    }
+  }
+  document.addEventListener('click', e => document.querySelectorAll('.share-menu[open]').forEach(m => { if (!m.contains(e.target)) m.open = false; }));
+
   // ── Review links ─────────────────────────────────────────────────────────
   const reviewUrl = token => `${location.origin}/portal/?code=${encodeURIComponent(token)}`;
   function reviewInvite(name, token) {
@@ -1878,7 +1918,7 @@
     const d = await r.json().catch(() => ({}));
     if (!r.ok) { alert(d.error || 'Could not make the link.'); return; }
     const name = (planId ? (window._allProjects || []).find(p => p.id === id) : currentProject)?.name || 'project';
-    await copyText(reviewInvite(name, d.token), btn, 'Link copied!');
+    await copyText(reviewInvite(name, d.token), btn, 'Reviewer link copied!');
     if (!btn) { alert('Review link made and copied. Paste it to the people reviewing the website.'); loadReviewLinks(); }
   }
 
