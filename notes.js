@@ -7,9 +7,15 @@
   var KEY = 'kc-notes-session';
   var params = new URLSearchParams(location.search);
   var codeParam = params.get('kcnotes');
-  var focusId = (location.hash.match(/^#kcnote-(.+)$/) || [])[1];
+  var focusId = params.get('kcnote') || (location.hash.match(/^#kcnote-(.+)$/) || [])[1];
   var adminHash = (location.hash.match(/^#kcadmin=([0-9]+\.[0-9a-f]+)$/) || [])[1];
-  if (adminHash || focusId) history.replaceState(null, '', location.pathname + location.search);
+  // Take our codes out of the address straight away, so the site's own page routing never sees them.
+  if (codeParam || focusId || adminHash) {
+    params.delete('kcnotes'); params.delete('kcnote');
+    var q = params.toString();
+    var keepHash = /^#(kcadmin=|kcnote-)/.test(location.hash) ? '' : location.hash;
+    history.replaceState(history.state, '', location.pathname + (q ? '?' + q : '') + keepHash);
+  }
   var session = null;
   var root, pinsLayer, mode = false, notes = [];
   try { session = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
@@ -50,7 +56,8 @@
     return e;
   }
 
-  function pagePath() { return location.pathname + (location.pathname.endsWith('/') ? '' : ''); }
+  // The page a note belongs to: the path, plus the route for sites that use #/ addresses.
+  function pageKey() { var h = location.hash; return location.pathname + (/^#\//.test(h) ? h.split('?')[0] : ''); }
 
   function selectorFor(node) {
     var parts = [];
@@ -66,6 +73,7 @@
 
 
   function start() {
+    if (!document.body) { document.addEventListener('DOMContentLoaded', start); return; }
     var css = el('style');
     css.textContent = [
       '.kcn-root{all:initial;font-family:system-ui,-apple-system,sans-serif}',
@@ -105,6 +113,15 @@
       e.stopPropagation(); setMode(false); closeCard();
     }, true);
     window.addEventListener('resize', placePins);
+    // Sites that change pages without reloading: show the new page's notes.
+    var lastKey = pageKey();
+    function routed() { setTimeout(function () { if (pageKey() !== lastKey) { lastKey = pageKey(); closeCard(); load(); } else placePins(); }, 400); }
+    ['pushState', 'replaceState'].forEach(function (k) {
+      var orig = history[k];
+      history[k] = function () { var r = orig.apply(this, arguments); routed(); return r; };
+    });
+    window.addEventListener('popstate', routed);
+    window.addEventListener('hashchange', routed);
     load();
     setInterval(load, 15000);
   }
@@ -179,7 +196,7 @@
       ok.disabled = true;
       post({
         plan_id: session.projectId, kind: 'sitenote', author_name: session.name, urgency: 'open',
-        body: JSON.stringify({ text: text, url: location.origin + location.pathname, path: location.pathname, title: document.title, anchor: anchor })
+        body: JSON.stringify({ text: text, url: location.origin + location.pathname + (/^#\//.test(location.hash) ? location.hash.split('?')[0] : ''), path: pageKey(), title: document.title, anchor: anchor })
       }).then(function () { closeCard(); load(); }, function (err) { failed(ok, err); });
     };
     row.appendChild(cancel); row.appendChild(ok); c.appendChild(row);
@@ -219,7 +236,7 @@
       notes = res[0].map(function (p) {
         var d = {}; try { d = JSON.parse(p.body); } catch (e) {}
         return { id: p.id, author: p.author_name, at: p.created_at, urgency: p.urgency, d: d, replies: replies[p.id] || [] };
-      }).filter(function (n) { return n.d.path === location.pathname; });
+      }).filter(function (n) { return n.d.path === pageKey(); });
       placePins();
       renderBtn();
       if (focusId) { var f = notes.find(function (n) { return n.id === focusId; }); if (f) { showNote(f, true); focusId = null; } }

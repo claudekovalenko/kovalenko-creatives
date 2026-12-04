@@ -442,7 +442,7 @@
     <div class="dash-section">New project requests</div>
     <div id="requests-list"></div>
   </div>
-  <div class="dash-section">Needs your attention</div>
+  <div class="dash-section" id="inbox-title">Needs your attention</div>
   <div id="inbox" class="dash-list"><div class="empty-state" style="padding:12px 0">Loading…</div></div>
   <div class="dash-section">Projects</div>
   <div id="projects-list" class="dash-list"><div class="empty-state">Loading…</div></div>
@@ -863,7 +863,7 @@
         <div class="dash-badge" style="background:${COLORS[idx % COLORS.length]}">${esc(initials(p.name))}</div>
         <div class="dash-main">
           <div class="dash-title">${esc(p.name)}</div>
-          <div class="dash-sub">${pct === null ? 'Not started' : pct + '% done'}${attention ? '' : ' · all quiet'}</div>
+          ${pct === null ? '' : `<div class="dash-sub">${pct}% done</div>`}
         </div>
         ${attention ? `<span class="dash-flag">${attention} to review</span>` : ''}
         ${shareMenu(p.id)}
@@ -885,7 +885,8 @@
     const kindLabel = i => i.urgency === 'pending' ? (i.author_name === 'Studio assistant' ? 'Assistant suggestion' : i.kind === 'idea' ? 'Approve idea' : 'Approve request')
       : i.kind === 'sitenote' ? 'Open edit' : 'New message';
     const dot = i => i.urgency === 'pending' ? '#f59e0b' : i.kind === 'sitenote' ? '#c084fc' : '#58a6ff';
-    if (!items.length) { el.innerHTML = '<div class="empty-state" style="padding:16px">All caught up.</div>'; return; }
+    document.getElementById('inbox-title').style.display = el.style.display = items.length ? '' : 'none';
+    if (!items.length) return;
     el.innerHTML = items.slice(0, 12).map(i => `<div class="dash-row" onclick="openProject('${esc(i.plan_id)}')">
       <span class="dash-dot" style="background:${dot(i)}"></span>
       <div class="dash-main">
@@ -1235,6 +1236,8 @@
   }
 
   function renderUpdates(posts) {
+    const tab = document.querySelectorAll('#tabs .tab')[TABS.indexOf('updates')];
+    if (tab) tab.style.display = posts.length || isAdmin() ? '' : 'none';
     const el = document.getElementById('updates-list');
     if (!posts.length) { el.innerHTML = '<div class="empty-state">No updates yet.</div>'; return; }
     el.innerHTML = groupUpdates(posts).reverse().map(g => `<div class="update-item">
@@ -1489,6 +1492,8 @@
     const pill = d => `<a class="link-pill" href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.label || d.url)} ↗${isAdmin() ? `<button onclick="event.preventDefault();deleteLink('${d.id}')" title="Remove">✕</button>` : ''}</a>`;
     const main = parsed.filter(d => !d.version || d.version === 'current');
     const history = parsed.filter(d => d.version && d.version !== 'current');
+    const onlySite = !isAdmin() && !history.length && main.length <= 1 && (!main.length || (SITE_URL && main[0].url === SITE_URL));
+    document.getElementById('links-card').style.display = onlySite ? 'none' : '';
     document.getElementById('links-list').innerHTML = main.map(pill).join('') +
       (history.length ? `<details class="version-history"><summary>Version history (${history.length})</summary>${history.map(d =>
         `<div class="version-row"><span class="task-date">${esc(d.version)}</span>${pill(d)}</div>`).join('')}</details>` : '');
@@ -1522,7 +1527,7 @@
   };
   // Sites that have the pin-a-note widget (notes.js) installed. Other sites open as a plain link,
   // because extra codes in the address can break their own page routing.
-  const NOTE_MODE_SITES = new Set(['jpn-mvp']);
+  const NOTE_MODE_SITES = new Set(['jpn-mvp', 'nn-website', 'nn-reading', 'oahu-seminary', 'redeemer-kona', 'npl-socal']);
   const hasNoteMode = () => NOTE_MODE_SITES.has(currentProject?.id);
   const PROJECT_LINKS = {
     'oahu-seminary': [{ id: 'link-site', label: 'Oahu Theological Seminary website', url: 'https://claudekovalenko.github.io/oahu-theological-seminary/', version: 'current' }],
@@ -1539,7 +1544,7 @@
     const u = new URL(url || SITE_URL);
     if (!hasNoteMode()) return u.toString();
     if (currentProject.code) u.searchParams.set('kcnotes', currentProject.code);
-    if (id) u.hash = 'kcnote-' + id;
+    if (id) u.searchParams.set('kcnote', id);
     return u.toString();
   }
 
