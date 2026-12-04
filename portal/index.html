@@ -364,7 +364,7 @@
   <div class="login-box">
     <h1>Client Portal</h1>
     <div id="google-signin" style="display:none">
-      <p>Sign in with your Google account. The first time, enter the project code Ivan sent you, and next time you go straight to your project.</p>
+      <p>Sign in with Google. The first time, enter the code Ivan sent you.</p>
       <a class="btn-google" href="/api/auth/google">
         <svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.83.86-3.04.86-2.34 0-4.32-1.58-5.03-3.7H.96v2.33A9 9 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.97 10.72A5.4 5.4 0 0 1 3.68 9c0-.6.1-1.18.29-1.72V4.95H.96A9 9 0 0 0 0 9c0 1.45.35 2.83.96 4.05l3.01-2.33z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58A9 9 0 0 0 .96 4.95l3.01 2.33C4.68 5.16 6.66 3.58 9 3.58z"/></svg>
         Continue with Google
@@ -372,7 +372,7 @@
       <div class="error-msg" id="google-error"></div>
       <div class="login-or"><span>or use your name and code</span></div>
     </div>
-    <p id="classic-intro">Sign in with your name and the project code Ivan sent you.</p>
+    <p id="classic-intro">Enter your name and project code.</p>
     <div class="field">
       <label>YOUR NAME</label>
       <input id="input-name" type="text" placeholder="Your name" autocomplete="off" oninput="document.getElementById('pw-field').style.display = this.value.trim().toLowerCase() === 'ivan' ? 'block' : 'none'">
@@ -399,7 +399,7 @@
   <div class="dash-section">Start a new project</div>
   <div class="top-card request-card">
     <details id="request-box">
-      <summary><span><b>Tell me what you need</b><small>Takes about two minutes. I'll reply within a few days.</small></span><span class="go">Start →</span></summary>
+      <summary><span><b>Tell me what you need</b><small>Takes two minutes.</small></span><span class="go">Start →</span></summary>
       <div class="request-form">
         <div class="req-label">What kind of project?</div>
         <div class="req-kinds" id="req-kinds">
@@ -409,7 +409,7 @@
           <label><input type="radio" name="req-kind" value="other"><span><b>Something else</b><small>Not sure yet? Pick this</small></span></label>
         </div>
         <label class="req-field">Church, ministry or business name<input id="req-org" type="text" maxlength="120" placeholder="e.g. Grace Fellowship"></label>
-        <label class="req-field">What do you need, and why now?<textarea id="req-details" rows="5" maxlength="5000" placeholder="A few sentences is perfect: what it should do, who it's for, anything you have today."></textarea></label>
+        <label class="req-field">What do you need, and why now?<textarea id="req-details" rows="5" maxlength="5000" placeholder="What should it do, and who is it for?"></textarea></label>
         <div class="req-row">
           <label class="req-field">When would you like it? (optional)<input id="req-timeline" type="text" maxlength="200" placeholder="e.g. before Easter"></label>
           <label class="req-field">Budget (optional)<select id="req-budget"><option value="not-sure">Not sure yet</option><option value="under-3k">Under $3,000</option><option value="3k-8k">$3,000 – $8,000</option><option value="8k-20k">$8,000 – $20,000</option><option value="20k-plus">Over $20,000</option></select></label>
@@ -424,7 +424,7 @@
 
   <div class="dash-section">Have a project code?</div>
   <div class="top-card">
-    <p style="font-size:14px;line-height:1.6;margin:0 0 10px">Enter the project code Ivan sent you. It's saved to your account, so you only do this once.</p>
+    <p style="font-size:14px;line-height:1.6;margin:0 0 10px">Enter the code Ivan sent you. You only need to do this once.</p>
     <div class="idea-compose" style="margin-top:0">
       <input id="member-code" type="text" placeholder="Project code" autocomplete="off" style="flex:1;font-family:var(--mono);letter-spacing:.05em" onkeydown="if(event.key==='Enter')addMemberProject()">
       <button class="btn-save-task" id="member-code-btn" onclick="addMemberProject()">Add project</button>
@@ -486,27 +486,27 @@
   <!-- Site notes -->
   <div id="tab-sitenotes" class="tab-panel">
     <div class="top-card">
-      <div class="top-card-label">Leave notes right on the website</div>
-      <p style="font-size:14px;line-height:1.6;margin-bottom:10px">Open the website with this link, click <b>Leave a note</b> in the bottom corner, then click anywhere on the page to pin a note there.</p>
+      <div class="top-card-label">Pin notes on the website</div>
+      <p style="font-size:14px;line-height:1.6;margin-bottom:10px">Open the site, tap <b>Leave a note</b>, then tap where the change goes.</p>
       <a class="link-pill" id="sitenotes-open" target="_blank" rel="noopener">Open the website in note mode ↗</a>
     </div>
     <div class="top-card">
-      <div class="top-card-label">Add an edit <span class="top-card-sub">quick changes you want made · everyone on the project sees this list</span></div>
+      <div class="top-card-label">Add an edit</div>
       <div class="idea-compose">
-        <textarea id="edit-input" rows="2" placeholder="e.g. Make the Know God button bigger on the home page" oninput="autoGrow(this)"></textarea>
+        <textarea id="edit-input" rows="2" placeholder="e.g. Bigger button on the home page" oninput="autoGrow(this)"></textarea>
         <button class="btn-save-task" id="edit-btn" onclick="addEdit()">Add edit</button>
       </div>
     </div>
     <div class="top-card" id="review-chat-card">
-      <div class="top-card-label">Comments on the website <span class="top-card-sub">general thoughts about the site · everyone reviewing it sees these</span></div>
+      <div class="top-card-label">Comments on the website</div>
       <div id="review-chat"><div class="empty-state" style="padding:4px 0;font-size:13px">Loading…</div></div>
       <div class="idea-compose">
-        <textarea id="review-chat-input" rows="2" maxlength="5000" placeholder="e.g. Overall it feels clean. Could the photos be warmer?" oninput="autoGrow(this)"></textarea>
+        <textarea id="review-chat-input" rows="2" maxlength="5000" placeholder="Overall thoughts…" oninput="autoGrow(this)"></textarea>
         <button class="btn-save-task" id="review-chat-btn" onclick="postReviewComment()">Comment</button>
       </div>
     </div>
     <div class="top-card" id="review-links-card" style="display:none">
-      <div class="top-card-label">Reviewer link <span class="top-card-sub">one link for all reviewers · they see only the website, notes and comments, not the plan or progress</span></div>
+      <div class="top-card-label">Reviewer link <span class="top-card-sub">sees the website and notes only</span></div>
       <div id="review-links"></div>
       <button class="btn-task-comments" id="new-review-btn" style="margin-top:8px" onclick="newReviewLink(null, this)">Make reviewer link</button>
     </div>
@@ -528,11 +528,11 @@
   <div id="tab-plan" class="tab-panel active">
     <!-- First thing people see: how to ask for changes to their website -->
     <div class="top-card edits-cta" id="edits-cta">
-      <div class="top-card-label">Want something changed on your website?</div>
-      <p class="edits-cta-text">Open your website and pin a note right where the change goes, or just type it here.</p>
+      <div class="top-card-label">Want a change on your website?</div>
+      <p class="edits-cta-text"></p>
       <a class="btn-cta" id="edits-cta-open" target="_blank" rel="noopener">Open my website to add notes ↗</a>
       <div class="idea-compose edits-cta-compose">
-        <textarea id="quick-edit-input" rows="2" placeholder="e.g. Change the phone number in the footer" oninput="autoGrow(this)"></textarea>
+        <textarea id="quick-edit-input" rows="2" placeholder="e.g. Change the footer phone number" oninput="autoGrow(this)"></textarea>
         <button class="btn-save-task" id="quick-edit-btn" onclick="addEdit('quick-edit-input', 'quick-edit-btn')">Add edit</button>
       </div>
       <button class="edits-cta-count" id="edits-cta-count" onclick="showTab('sitenotes')" style="display:none"></button>
@@ -553,7 +553,7 @@
           <label>Date and time (your time)<input id="mt-start" type="datetime-local"></label>
           <label>Zoom or meeting link<input id="mt-link" type="url" placeholder="https://zoom.us/j/…"></label>
           <label>Email the reminder to<input id="mt-emails" type="text" placeholder="name@example.com, another@example.com"></label>
-          <label class="meeting-wide">Note for them (optional)<textarea id="mt-notes" rows="2" maxlength="2000" placeholder="Nothing to prepare, we'll look at the new homepage together."></textarea></label>
+          <label class="meeting-wide">Note (optional)<textarea id="mt-notes" rows="2" maxlength="2000" placeholder="e.g. Nothing to prepare"></textarea></label>
         </div>
         <label class="meeting-check"><input id="mt-remind" type="checkbox" checked> Email a reminder the day before at 9 AM</label>
         <button class="btn-save-task" id="mt-save" onclick="addMeeting()">Add meeting</button>
@@ -579,7 +579,7 @@
     <div id="stages-container"><!-- stages rendered by JS --></div>
 
     <div class="top-card ideas" id="ideas-card">
-      <div class="top-card-label">Thoughts &amp; ideas <span class="top-card-sub">anything worth exploring later · suggestions from the team show once Ivan approves them</span></div>
+      <div class="top-card-label">Thoughts &amp; ideas</div>
       <div id="ideas-list"><div class="empty-state" style="padding:12px 0">Loading…</div></div>
       <div class="idea-compose">
         <textarea id="idea-input" rows="2" placeholder="Share a thought or idea…" oninput="autoGrow(this)"></textarea>
@@ -588,7 +588,7 @@
     </div>
 
     <div class="top-card waiting" id="client-card">
-      <div class="top-card-label">Waiting on client <span class="top-card-sub">things Ivan needs back from you · tick when done, use Note to reply or paste a link</span></div>
+      <div class="top-card-label">Waiting on you</div>
       <div class="task-list" id="tasks-client"><div class="empty-state" style="padding:12px 0">Loading…</div></div>
       <div class="add-task-row" id="add-row-client" style="display:none">
         <button class="btn-add-task-open" onclick="openAddTask('client')">+ Add something they need to do</button>
@@ -1305,6 +1305,8 @@
       }
     }
     renderTasks('client', allTasks.filter(t => t.task_id === 'client'));
+    // Clients only see the 'Waiting on you' card when there is something in it.
+    document.getElementById('client-card').style.display = isAdmin() || allTasks.some(t => t.task_id === 'client') ? '' : 'none';
 
     // Also fetch all task-level comments
     const msgRes = await fetch(`/api/posts?plan_id=${currentProject.id}&kind=message`);
@@ -1555,15 +1557,15 @@
       if (SITE_URL) a.href = withTok(noteModeUrl(SITE_URL));
     }
     document.querySelector('#edits-cta .edits-cta-text').textContent = !SITE_URL
-      ? 'Type the change you want below. Everyone on the project sees the list.'
-      : hasNoteMode() ? 'Open your website and pin a note right where the change goes, or just type it here.'
-      : 'Open your website to look around, then type the change you want here. Mention the page so it is easy to find.';
+      ? 'Type the change you want below.'
+      : hasNoteMode() ? 'Pin a note on your site, or type it here.'
+      : 'Type the change and which page it’s on.';
     ctaOpen.textContent = hasNoteMode() ? 'Open my website to add notes ↗' : 'Open my website ↗';
     openEl.textContent = hasNoteMode() ? 'Open the website in note mode ↗' : 'Open the website ↗';
-    openEl.closest('.top-card').querySelector('.top-card-label').textContent = hasNoteMode() ? 'Leave notes right on the website' : 'Look at the website';
+    openEl.closest('.top-card').querySelector('.top-card-label').textContent = hasNoteMode() ? 'Pin notes on the website' : 'The website';
     openEl.closest('.top-card').querySelector('p').innerHTML = hasNoteMode()
-      ? 'Open the website with this link, click <b>Leave a note</b> in the bottom corner, then click anywhere on the page to pin a note there.'
-      : 'Open the website in a new tab, then add each change below. Mention which page it is on.';
+      ? 'Open the site, tap <b>Leave a note</b>, then tap where the change goes.'
+      : 'Open the site, then add each change below.';
     const [notes, msgs] = await Promise.all([
       fetch(`/api/posts?plan_id=${currentProject.id}&kind=sitenote`).then(r => r.json()),
       fetch(`/api/posts?plan_id=${currentProject.id}&kind=message`).then(r => r.json()),
