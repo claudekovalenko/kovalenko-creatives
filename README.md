@@ -12,6 +12,8 @@ It is a plain static site. There is no build step, no framework, no server and n
 | `styles.css` | All styling for the Studio design. Colours and fonts are tokens at the top, with light and dark versions |
 | `projects.js` | The data the page renders: project totals (`BODY_OF_WORK`) and the project cards (`PROJECTS`) |
 | `app.js` | Renders the project cards and their screenshot carousels, the project total and the copy-email button |
+| `stories.js` | The row of project circles above the work cards and the full-screen stories viewer (tap or swipe through screens, Esc or swipe down to close). Built from `PROJECTS`; any project with screenshots gets a circle |
+| `motion.js` | Scroll reveals, the project count-up and the service-card glow; skipped for visitors who ask for less motion |
 | `chat.js` | The "Questions?" assistant: answers common questions from a fixed list and leads visitors to email. Runs entirely in the browser |
 | `images/` | Screenshots used in the project carousels |
 | `fonts/` | The two typefaces (Inter Tight, JetBrains Mono), self-hosted, with their SIL Open Font License files |

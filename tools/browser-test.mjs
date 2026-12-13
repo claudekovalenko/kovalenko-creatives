@@ -30,6 +30,8 @@ const PAGE = `http://127.0.0.1:${server.address().port}/index.html`;
 
 // The number of project cards the page should show, read from projects.js.
 const PROJECT_COUNT = (await readFile(join(ROOT, 'projects.js'), 'utf8')).match(/^\s{2}\{$/gm).length;
+// Projects with screenshots get a story circle.
+const PROJECT_SLIDES = ((await readFile(join(ROOT, 'projects.js'), 'utf8')).match(/slides: \['images/g) || []).length;
 
 const failures = [];
 const passes = [];
@@ -115,7 +117,7 @@ for (const [name, opts] of SIZES) {
   await page.waitForTimeout(500);
   const reached = new Set();
   let invisible = 0;
-  for (let i = 0; i < 60; i++) {
+  for (let i = 0; i < 80; i++) {
     await page.keyboard.press('Tab');
     const info = await page.evaluate(() => {
       const e = document.activeElement;
@@ -149,6 +151,24 @@ for (const [name, opts] of SIZES) {
   await page.waitForSelector('#inquiry.sent', { timeout: 5000 }).catch(() => {});
   check(sent.length === 1 && sent[0].kind === 'website' && sent[0].email === 'test@example.com', 'inquiry form: sends the inquiry to the studio');
   check(/Thanks, Test/.test(await page.textContent('#inquiry-msg')), 'inquiry form: thanks the visitor once it is in');
+  await ctx.close();
+}
+
+// Project stories: a circle opens a full-screen viewer that moves through screens and closes with Esc
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const page = await ctx.newPage();
+  await page.goto(PAGE);
+  const circles = await page.locator('#stories .story-dot').count();
+  check(circles === PROJECT_SLIDES, `stories: one circle per project with screenshots (${circles})`);
+  await page.locator('#stories .story-dot').first().click();
+  const shown = () => page.evaluate(() => document.querySelector('.story-img')?.alt);
+  const first = await shown();
+  check(await page.isVisible('.story[role=dialog]') && /screen 1 of/.test(first || ''), 'stories: opens on the first screen');
+  await page.click('.story-tap.next');
+  check(/screen 2 of/.test(await shown() || ''), 'stories: tapping the right side shows the next screen');
+  await page.keyboard.press('Escape');
+  check(!(await page.isVisible('.story')) && await page.evaluate(() => document.activeElement.classList.contains('story-dot')), 'stories: Esc closes and returns focus to the circle');
   await ctx.close();
 }
 

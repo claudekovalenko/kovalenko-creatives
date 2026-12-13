@@ -31,7 +31,7 @@ const PROJECTS = [
     title: 'Neighbors & Nations',
     comment: '// church website',
     status: 'Client website',
-    description: 'A church website for Buena Park: service times and directions up front, the Sunday livestream, house churches across the week and the story of the church, with a private staff area behind it.',
+    description: 'A church website for Buena Park: service times and directions up front, the Sunday livestream, events and the story of the church, with a private staff area behind it.',
     tags: ['Website', 'Church'],
     slides: ['images/nnweb-1.webp', 'images/nnweb-2.webp', 'images/nnweb-3.webp'],
   },

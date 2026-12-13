@@ -8,13 +8,13 @@
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Kovalenko Creatives</title>
   <meta name="description" content="Kovalenko Creatives builds websites, apps and integrations backed by six years of data analysis and software development.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230E1116'/%3E%3Crect x='11' y='11' width='10' height='10' rx='2' fill='%234FD1A1'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%230E1116'/%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%236EE7B7'/%3E%3Cstop offset='1' stop-color='%230E9F6E'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='17' y='15' width='8' height='34' rx='2' fill='url%28%23g%29'/%3E%3Cpath d='M25 33 39 15H49L33 35Z' fill='url%28%23g%29'/%3E%3Crect x='36' y='38' width='11' height='11' rx='2' fill='%236EE7B7'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <header class="site-header">
     <div class="wrap">
-      <a class="logo" href="#top"><i aria-hidden="true"></i>Kovalenko Creatives</a>
+      <a class="logo" href="#top"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#0E1116"/><defs><linearGradient id="kc-logo-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6EE7B7"/><stop offset="1" stop-color="#0E9F6E"/></linearGradient></defs><rect x="17" y="15" width="8" height="34" rx="2" fill="url(#kc-logo-g)"/><path d="M25 33 39 15H49L33 35Z" fill="url(#kc-logo-g)"/><rect x="36" y="38" width="11" height="11" rx="2" fill="#6EE7B7"/></svg>Kovalenko Creatives</a>
       <nav aria-label="Main">
         <a href="#services">/services</a>
         <a href="#work">/work</a>
@@ -81,8 +81,9 @@
       <div class="wrap">
         <div class="sec-head">
           <div><span class="path">/work</span><h2>Selected work</h2></div>
-          <p>Custom builds in private use. Most aren't public yet, and more are in progress. Swipe a card to see more screens.</p>
+          <p>Custom builds in private use. Most aren't public yet, and more are in progress. Tap a circle to flip through the screens.</p>
         </div>
+        <div class="stories" id="stories" role="group" aria-label="Project stories"></div>
         <div class="work" id="work-grid"></div>
         <noscript><p class="noscript">No Place Left SoCal (ministry network app, in development) · Redeemer Church (church website) · Neighbors &amp; Nations (church website) · Koine Quest (3D learning game, in development) · N&amp;N Reading Plan (church app) · Time Cup (time planning) · Next Steps (creator platform, in development)</p></noscript>
       </div>
@@ -177,5 +178,6 @@
   <script src="app.js"></script>
   <script src="chat.js"></script>
   <script src="motion.js"></script>
+  <script src="stories.js"></script>
 </body>
 </html>
