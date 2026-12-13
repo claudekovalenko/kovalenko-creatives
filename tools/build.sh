@@ -5,7 +5,7 @@
 set -e
 rm -rf _site
 mkdir _site
-for f in app.js chat.js projects.js; do
+for f in app.js chat.js projects.js motion.js; do
   sed -E '/^[[:space:]]*\/\/.*$/d' "$f" > "_site/$f"
 done
 sed -E '/^[[:space:]]*<!--.*-->[[:space:]]*$/d' index.html > _site/index.html

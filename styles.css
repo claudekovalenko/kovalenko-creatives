@@ -252,3 +252,80 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
   .site-header nav .cta { padding: 7px 10px; font-size: 12px; }
   .logo { font-size: 15px; gap: 8px; }
 }
+
+/* ── Life: texture, glow and motion on top of the Studio design ──────────────
+   Everything here uses the tokens above. Motion only runs when the visitor has
+   not asked for reduced motion, and the page reads the same without it. */
+
+/* Hero: a faint dot grid fading out from the panel, with a soft green glow */
+.hero { position: relative; isolation: isolate; overflow: clip; }
+.hero::before { content: ""; position: absolute; inset: 0; z-index: -2; background-image: radial-gradient(color-mix(in srgb, var(--fg) 14%, transparent) 1px, transparent 1.2px); background-size: 22px 22px; -webkit-mask-image: radial-gradient(ellipse 70% 70% at 72% 38%, #000 10%, transparent 72%); mask-image: radial-gradient(ellipse 70% 70% at 72% 38%, #000 10%, transparent 72%); }
+.hero::after { content: ""; position: absolute; z-index: -1; width: 620px; height: 620px; right: -120px; top: -160px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--accent) 22%, transparent), transparent 65%); filter: blur(10px); pointer-events: none; }
+.hero h1 em { background: linear-gradient(100deg, var(--accent) 20%, color-mix(in srgb, var(--accent) 45%, var(--code-hi)) 50%, var(--accent) 80%); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; }
+.status::before { animation: kc-ping 2.4s ease-out infinite; }
+
+/* The scope panel floats a little, lit from behind */
+.panel { position: relative; box-shadow: 0 30px 80px -20px rgb(14 17 22 / .35), 0 0 0 1px rgb(255 255 255 / .04), 0 0 60px -10px color-mix(in srgb, var(--accent) 35%, transparent); }
+.panel-bar i:nth-child(1) { background: #FF6159; } .panel-bar i:nth-child(2) { background: #FFBD2E; } .panel-bar i:nth-child(3) { background: #28C941; }
+.panel-bar i { opacity: .85; }
+.panel .cursor { display: inline-block; width: .55em; height: 1.1em; margin-left: 2px; vertical-align: -.2em; background: var(--code-hi); animation: kc-blink 1.1s steps(1) infinite; }
+.checks b { background: linear-gradient(90deg, color-mix(in srgb, var(--code-hi) 55%, transparent), var(--code-hi)); box-shadow: 0 0 12px color-mix(in srgb, var(--code-hi) 45%, transparent); }
+
+/* Stats: a green rule grows under each on hover */
+.stats > div { position: relative; }
+.stats > div::after { content: ""; position: absolute; left: 22px; right: 22px; bottom: 0; height: 2px; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform .35s ease; }
+.stats > div:hover::after { transform: scaleX(1); }
+
+/* A slow ticker of what the studio works with */
+.ticker { border-block: 1px solid var(--line); background: var(--card); overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.ticker-track { display: flex; width: max-content; gap: 0; padding-block: 14px; font: 400 13px var(--mono); color: var(--muted); white-space: nowrap; }
+.ticker-track span { padding-inline: 18px; }
+.ticker-track span::before { content: "◆"; color: var(--accent); margin-right: 18px; font-size: 9px; vertical-align: 2px; }
+
+/* Services: cards light up from the corner on hover */
+.svc { position: relative; transition: background-color .25s; }
+.svc::before { content: ""; position: absolute; inset: 0; background: radial-gradient(280px circle at var(--mx, 0%) var(--my, 0%), color-mix(in srgb, var(--accent) 12%, transparent), transparent 70%); opacity: 0; transition: opacity .25s; pointer-events: none; }
+.svc:hover::before { opacity: 1; }
+.svc h3 { transition: color .2s; }
+.svc:hover h3 { color: var(--accent); }
+
+/* Work: deeper lift, a green edge and the screenshot leans in */
+.proj { transition: border-color .2s, transform .25s cubic-bezier(.2, .8, .2, 1), box-shadow .25s; }
+.proj:hover { transform: translateY(-4px); border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); box-shadow: 0 22px 50px -24px rgb(14 17 22 / .35), 0 0 0 1px color-mix(in srgb, var(--accent) 25%, transparent); }
+.proj-top { background: radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--code-hi) 12%, var(--code-bg)), var(--code-bg) 70%); }
+.slide img { transition: transform .4s cubic-bezier(.2, .8, .2, 1); }
+.proj:hover .slide img { transform: translateY(-4px) scale(1.02); }
+
+/* Process: the rule above each step fills in green as it comes into view */
+.step { position: relative; border-top-color: var(--line); }
+.step::after { content: ""; position: absolute; left: 0; right: 0; top: -2px; height: 2px; background: var(--fg); transform-origin: left; transition: transform .8s cubic-bezier(.2, .8, .2, 1), background-color .3s; }
+.step:hover::after { background: var(--accent); }
+
+/* Contact: a glow behind the headline */
+.contact { position: relative; isolation: isolate; overflow: clip; }
+.contact::before { content: ""; position: absolute; z-index: -1; width: 700px; height: 700px; left: -200px; top: -300px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--code-hi) 16%, transparent), transparent 62%); pointer-events: none; }
+.contact h2 { background: linear-gradient(180deg, #fff 30%, color-mix(in srgb, #fff 60%, var(--code-hi))); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.contact-card { background: rgb(255 255 255 / .03); backdrop-filter: blur(6px); }
+
+@keyframes kc-blink { 50% { opacity: 0; } }
+@keyframes kc-ping { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent); } 80%, 100% { box-shadow: 0 0 0 7px transparent; } }
+@keyframes kc-shine { to { background-position: -120% 0; } }
+@keyframes kc-ticker { to { transform: translateX(-50%); } }
+
+/* Motion, only when welcome. "motion" is set on <html> by motion.js. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero h1 em { animation: kc-shine 6s ease-in-out 1s infinite; }
+  .ticker-track { animation: kc-ticker 48s linear infinite; }
+  .ticker:hover .ticker-track { animation-play-state: paused; }
+  .motion .reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s cubic-bezier(.2, .8, .2, 1); transition-delay: var(--d, 0s); }
+  .motion .reveal.in { opacity: 1; transform: none; }
+  .motion .checks b { transform: scaleX(0); transform-origin: left; transition: transform 1s cubic-bezier(.2, .8, .2, 1); transition-delay: var(--d, .2s); }
+  .motion .panel.in .checks b { transform: none; }
+  .motion .step::after { transform: scaleX(0); }
+  .motion .step.in::after { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .status::before, .panel .cursor { animation: none; }
+  .ticker-track { flex-wrap: wrap; width: auto; justify-content: center; }
+  .ticker-track span[aria-hidden] { display: none; }
+}
