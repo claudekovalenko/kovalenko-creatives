@@ -77,22 +77,6 @@
   const total = BODY_OF_WORK.reduce((n, c) => n + c.count, 0);
   document.getElementById('total-projects').textContent = total;
 
-  const copyBtn = document.getElementById('copy-email');
-  copyBtn.addEventListener('click', () => {
-    const email = document.getElementById('email');
-    navigator.clipboard.writeText(email.textContent)
-      .then(() => { copyBtn.textContent = 'Copied'; })
-      .catch(() => {
-        const range = document.createRange();
-        range.selectNodeContents(email);
-        const sel = getSelection();
-        sel.removeAllRanges();
-        sel.addRange(range);
-        copyBtn.textContent = 'Selected, press Ctrl+C';
-      })
-      .finally(() => setTimeout(() => { copyBtn.textContent = 'Copy address'; }, 2200));
-  });
-
   // Project inquiry: sent to the studio's own project list, nowhere else.
   const form = document.getElementById('inquiry');
   const msg = document.getElementById('inquiry-msg');

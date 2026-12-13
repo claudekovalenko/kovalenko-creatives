@@ -1982,15 +1982,17 @@
     const n = prompt("Who's this text for? Their first name makes it say hi to them (leave blank to skip).", '');
     return n === null ? null : n.trim();
   }
+  // "Lee Bakery website" reads as "the Lee Bakery website"; "The Petrol Club website" stays as it is.
+  const theName = n => /^the\s/i.test(n) ? n.replace(/^The/, 'the') : `the ${n}`;
   const portalUrl = code => `${location.origin}/portal/?code=${encodeURIComponent(code)}`;
   function collaboratorText(who, projectName, code) {
-    return `${hey(who)} Here's the portal for ${projectName}:\n${portalUrl(code)}\n\nJust type your name to get in. You'll see the plan and where things are at, and you can leave notes or message me there.`;
+    return `${hey(who)} Here's the link for ${theName(projectName)}:\n${portalUrl(code)}\n\nJust pop your name in and you're good. You can see where everything's at and send me notes there anytime.`;
   }
 
   // ── Review links ─────────────────────────────────────────────────────────
   const reviewUrl = token => portalUrl(token);
   function reviewInvite(name, token, who = '') {
-    return `${hey(who)} Here's a link to look over ${name} and leave notes:\n${reviewUrl(token)}\n\nType your name to get in, then tap "Open the website in note mode" and tap anywhere on the page to drop a note.`;
+    return `${hey(who)} Take a look at ${theName(name)} when you get a sec:\n${reviewUrl(token)}\n\nPut your name in, tap "Open the website in note mode," then tap anywhere on the page to leave a note.`;
   }
   async function copyReviewInvite(name, token, btn) {
     const who = askWho();
@@ -2115,7 +2117,7 @@
 
   // After accepting: the welcome text with their link, ready to paste into a message.
   async function sendProjectLink(q, p) {
-    const text = `${hey(q.name)} Excited to work on this with you. ${collaboratorText('', p.name, p.code).replace(/^Hey! /, '')}`;
+    const text = `${hey(q.name)} So excited to work on this with you! ${collaboratorText('', p.name, p.code).replace(/^Hey! /, '')}`;
     await copyText(text, null);
     const phone = matchMedia('(pointer: coarse)').matches;
     if (confirm(`${p.name} is set up, and the text for ${firstName(q.name) || 'them'} is copied.\n\n${text}\n\n${phone ? 'OK opens Messages with it written out.' : 'Paste it into a message to them. Their email is ' + q.email + '.'}`) && phone) {

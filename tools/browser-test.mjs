@@ -129,7 +129,7 @@ for (const [name, opts] of SIZES) {
     reached.add(info.key);
     if (!info.ring) invisible++;
   }
-  check(reached.has('Start a project') && reached.has('copy-email') && reached.has('Questions?'), 'keyboard: main buttons, email copy and assistant are reachable');
+  check(reached.has('Start a project') && reached.has('Questions?'), 'keyboard: main buttons and assistant are reachable');
   check([...reached].some(k => /screenshots$/.test(k)), 'keyboard: screenshot carousels are reachable');
   check(invisible === 0, `keyboard: focus ring always visible${invisible ? ` (${invisible} stops without one)` : ''}`);
   await ctx.close();

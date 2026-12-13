@@ -163,8 +163,6 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .contact p { color: var(--code-dim); max-width: 44ch; font-size: 17px; }
 .contact-card { border: 1px solid rgb(255 255 255 / .1); border-radius: 10px; padding: 24px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .contact-card .mono { font-size: 12px; color: var(--code-dim); }
-.email { font: 500 clamp(16px, 2vw, 20px) var(--mono); color: #fff; user-select: all; overflow-wrap: anywhere; }
-.contact-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .contact .btn { background: var(--code-hi); border-color: var(--code-hi); color: #0E1116; }
 .contact .btn.ghost { background: transparent; color: #fff; border-color: rgb(255 255 255 / .2); }
 .contact .btn.ghost:hover { border-color: #fff; }
@@ -332,9 +330,6 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 }
 
 /* Contact form: inquiries go straight to the studio's project list */
-.contact-alt { margin-top: 28px; display: grid; gap: 10px; }
-.contact-alt .mono { font-size: 12px; color: var(--code-dim); }
-.contact-alt .email { font-size: 16px; }
 .inquiry { gap: 16px; }
 .inquiry label { display: grid; gap: 6px; font: 500 13px var(--hd); color: #fff; min-width: 0; }
 .inquiry label small { font: 400 11px var(--mono); color: var(--code-dim); margin-left: 6px; }
