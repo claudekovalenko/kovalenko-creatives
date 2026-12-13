@@ -12,6 +12,7 @@ export const PROJECTS = {
   'nn-reading': { id: 'nn-reading', name: 'Neighbors & Nations reading plan', client: 'Neighbors & Nations', code: 'NNREAD2026' },
   'redeemer-kona': { id: 'redeemer-kona', name: 'Redeemer Church website', client: 'Redeemer Church, Kailua-Kona', code: 'REDEEMER2026' },
   'npl-socal': { id: 'npl-socal', name: 'No Place Left SoCal website', client: 'No Place Left SoCal', code: 'NPL-GQZ4-86TG' },
+  'petrol-club': { id: 'petrol-club', name: 'The Petrol Club website', client: 'The Petrol Club', code: 'PETROL-97S6-JE5Z' },
 };
 
 export const projectByCode = code => Object.values(PROJECTS).find(p => p.code === String(code || '').trim().toUpperCase()) || null;
