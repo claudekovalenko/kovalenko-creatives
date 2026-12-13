@@ -133,6 +133,25 @@ for (const [name, opts] of SIZES) {
   await ctx.close();
 }
 
+// Project inquiry form: checks what's missing, then sends to the studio's own /api/inquiry only
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const page = await ctx.newPage();
+  const sent = [];
+  await page.route('**/api/inquiry', r => { sent.push(JSON.parse(r.request().postData())); r.fulfill({ status: 201, contentType: 'application/json', body: '{"ok":true}' }); });
+  await page.goto(PAGE);
+  await page.click('#inquiry button[type=submit]');
+  check(sent.length === 0 && /name/i.test(await page.textContent('#inquiry-msg')), 'inquiry form: says what is missing instead of sending');
+  await page.fill('#inquiry [name=name]', 'Test Person');
+  await page.fill('#inquiry [name=email]', 'test@example.com');
+  await page.fill('#inquiry [name=details]', 'A booking page for a small studio, with a calendar.');
+  await page.click('#inquiry button[type=submit]');
+  await page.waitForSelector('#inquiry.sent', { timeout: 5000 }).catch(() => {});
+  check(sent.length === 1 && sent[0].kind === 'website' && sent[0].email === 'test@example.com', 'inquiry form: sends the inquiry to the studio');
+  check(/Thanks, Test/.test(await page.textContent('#inquiry-msg')), 'inquiry form: thanks the visitor once it is in');
+  await ctx.close();
+}
+
 // Zoomed to 200%: equivalent to a 320px-wide screen
 {
   const ctx = await browser.newContext({ viewport: { width: 320, height: 640 }, deviceScaleFactor: 2 });

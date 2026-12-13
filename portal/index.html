@@ -1949,7 +1949,7 @@
   }
 
   // ── Project requests ─────────────────────────────────────────────────────
-  const KIND_LABELS = { 'church-website': 'Church website', 'ministry-platform': 'Ministry or network platform', 'app-or-integration': 'App or integration', other: 'Something else' };
+  const KIND_LABELS = { website: 'Website', 'church-website': 'Church website', 'ministry-platform': 'Ministry or network platform', 'app-or-integration': 'App or integration', other: 'Something else' };
   const BUDGET_LABELS = { 'not-sure': 'Budget not sure', 'under-3k': 'Under $3,000', '3k-8k': '$3,000 – $8,000', '8k-20k': '$8,000 – $20,000', '20k-plus': 'Over $20,000' };
   const STATUS_LABELS = { new: 'Waiting for Ivan', accepted: 'Accepted', declined: 'Not this time' };
   const shortDate = d => new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
@@ -2011,8 +2011,8 @@
 
   async function decideRequest(id, action, btn) {
     let body = { action };
+    const q = await fetch('/api/requests').then(r => r.json()).then(d => d.requests.find(x => x.id === id)).catch(() => null);
     if (action === 'accept') {
-      const q = await fetch('/api/requests').then(r => r.json()).then(d => d.requests.find(x => x.id === id));
       const name = prompt('Project name (clients see this):', q ? `${q.org} ${(KIND_LABELS[q.template] || 'project').toLowerCase()}` : '');
       if (name === null) return;
       body.name = name;
@@ -2025,7 +2025,20 @@
     const r = await fetch(`/api/requests?id=${encodeURIComponent(id)}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     const d = await r.json().catch(() => ({}));
     if (!r.ok) { alert(d.error || 'Could not save.'); btn.disabled = false; return; }
+    if (action === 'accept' && d.project && q?.email) sendProjectLink(q, d.project);
     showProjects();
+  }
+
+  // After accepting: hand the person their project link, by email or copied.
+  function sendProjectLink(q, p) {
+    const link = `${location.origin}/portal/?code=${encodeURIComponent(p.code)}`;
+    const first = String(q.name || '').trim().split(/\s+/)[0] || 'there';
+    const text = `Hi ${first},\n\nThanks for reaching out about ${q.org}. I'd love to build this with you. Here's your project portal for ${p.name}:\n${link}\n\nEnter your name to sign in (the project code ${p.code} is already filled in). You'll see the plan and progress, can leave notes and ideas, and can message me there.\n\nIvan\nKovalenko Creatives`;
+    if (confirm(`${p.name} is set up.\n\nEmail ${q.email} their project link now? (OK opens your email app with it written out.)`)) {
+      location.href = `mailto:${encodeURIComponent(q.email)}?subject=${encodeURIComponent(`Your project portal: ${p.name}`)}&body=${encodeURIComponent(text)}`;
+    } else {
+      copyText(text, null).then(() => alert('The welcome message with their link is copied. You can also send it any time from the project\'s "Share link" menu.'));
+    }
   }
 
   // ── Google accounts ──────────────────────────────────────────────────────

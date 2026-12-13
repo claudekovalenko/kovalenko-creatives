@@ -11,6 +11,7 @@ import * as googleBack from '../functions/api/auth/callback.js';
 import * as logout from '../functions/api/auth/logout.js';
 import * as meetings from '../functions/api/meetings.js';
 import * as requests from '../functions/api/requests.js';
+import * as inquiry from '../functions/api/inquiry.js';
 import * as share from '../functions/api/share.js';
 
 process.removeAllListeners('warning');
@@ -197,6 +198,25 @@ check(job && job.status === 'queued' && JSON.parse(job.input).details.includes('
 const sent2 = await call(requests, '/api/requests', { method: 'POST', headers: S, body: { ...ask, org: 'Grace Youth' } });
 await call(requests, `/api/requests?id=${sent2.data.id}`, { method: 'PATCH', headers: A, body: { action: 'decline', reason: 'Fully booked until spring' } });
 check((await call(requests, '/api/requests', { headers: S })).data.requests.find(q => q.id === sent2.data.id)?.status === 'declined', 'a declined request shows as declined to the requester');
+
+// Inquiries from the public website's form: no sign-in, straight into Ivan's request list.
+const SITE = { origin: ORIGIN };
+const inq = { name: 'Dana Lee', email: 'Dana@Example.com', org: 'Lee Bakery', kind: 'website', details: 'A small site with our menu and an order form for cakes.', timeline: 'March', budget: '3k-8k' };
+check((await call(inquiry, '/api/inquiry', { method: 'POST', headers: { origin: 'https://evil.example' }, body: inq })).status === 403, 'an inquiry posted from another site is refused');
+check((await call(inquiry, '/api/inquiry', { headers: SITE })).status === 405, 'inquiries cannot be read back from the website');
+check((await call(inquiry, '/api/inquiry', { method: 'POST', headers: SITE, body: { ...inq, email: 'not-an-email' } })).status === 400, 'an inquiry needs a real email address');
+check((await call(inquiry, '/api/inquiry', { method: 'POST', headers: SITE, body: { ...inq, details: 'hi' } })).status === 400, 'an inquiry needs a real description');
+check((await call(inquiry, '/api/inquiry', { method: 'POST', headers: SITE, body: { ...inq, details: 'x'.repeat(5001) } })).status === 413, 'an overlong inquiry is refused');
+const before = (await call(requests, '/api/requests', { headers: A })).data.requests.length;
+check((await call(inquiry, '/api/inquiry', { method: 'POST', headers: SITE, body: { ...inq, website: 'http://spam.example' } })).status === 201
+  && (await call(requests, '/api/requests', { headers: A })).data.requests.length === before, 'a bot that fills the hidden field is thanked but not saved');
+check((await call(inquiry, '/api/inquiry', { method: 'POST', headers: SITE, body: inq })).status === 201, 'anyone can send an inquiry from the website');
+const got = (await call(requests, '/api/requests', { headers: A })).data.requests.find(q => q.org === 'Lee Bakery');
+check(got && got.status === 'new' && got.email === 'dana@example.com' && got.template === 'website', 'the inquiry shows up in Ivan\'s request list as a website request');
+for (let i = 0; i < 2; i++) await call(inquiry, '/api/inquiry', { method: 'POST', headers: SITE, body: inq });
+check((await call(inquiry, '/api/inquiry', { method: 'POST', headers: SITE, body: inq })).status === 429, 'one email address can have at most three inquiries waiting');
+const acc = await call(requests, `/api/requests?id=${got.id}`, { method: 'PATCH', headers: A, body: { action: 'accept', name: 'Lee Bakery website' } });
+check(acc.status === 200 && /^KC-/.test(acc.data.project.code), 'accepting an inquiry creates the project with a code to send them');
 
 // Review links: website notes only.
 check((await call(share, '/api/share', { method: 'POST', headers: P, body: { plan_id: 'jpn-mvp' } })).status === 403, 'clients cannot make review links');

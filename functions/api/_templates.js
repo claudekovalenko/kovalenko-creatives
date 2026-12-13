@@ -1,6 +1,20 @@
 // Starter plans for new projects. Accepting a request copies the template's tasks into the project;
 // the studio assistant then suggests project-specific tasks for Ivan to approve.
 export const TEMPLATES = {
+  website: {
+    label: 'Website',
+    tasks: [
+      'Discovery call: goals, audience and must-have pages',
+      'Sitemap and page list agreed',
+      'Homepage design ready for review',
+      'Build the remaining pages',
+      'Forms and next steps set up',
+      'Phone and accessibility check',
+      'Launch and connect the domain',
+      'Handover: how to update the site yourselves',
+    ],
+    client: ['Send your logo, photos and brand colors', 'Send the wording for each page, or notes to write it from'],
+  },
   'church-website': {
     label: 'Church website',
     tasks: [

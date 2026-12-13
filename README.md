@@ -180,6 +180,14 @@ The studio assistant is an hourly Claude scheduled task that uses the Cloudflare
 the project or from **Needs your attention**. The assistant never messages clients, never changes or
 deletes existing rows, and never approves anything itself.
 
+## Project inquiry form
+
+The contact section of the public website has a form: name, email, business (optional), what they need (website, app, integration or something else), a description, and optional timeline and budget. It sends to `/api/inquiry` on this same site (`functions/api/inquiry.js`), which saves it in the portal's request list (`portal_requests` in D1). Nothing goes to any other service, and the email address stays as a second way to get in touch.
+
+In the portal it shows under **New project requests** on All projects, with **Accept and start project** and **Decline**. Accepting creates the project with a starter plan (a website gets the new `website` template), and then offers to email the person their project link: OK opens your email app with a welcome message and the link written out; Cancel copies the message instead.
+
+Spam and floods: only this site's own pages can post, a hidden field catches simple bots (they are thanked but not saved), one email address can have three inquiries waiting at most, and there is a ceiling of 30 new requests an hour.
+
 ## Review links (two levels of access)
 
 - **Collaborators** open a project with its project code or invite link. They see everything: plan,
