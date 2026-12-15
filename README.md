@@ -205,3 +205,11 @@ dashboard, or next to the project name inside it): **Collaborator link** copies 
 **Edits & notes → Reviewer link**, where **Turn off** stops it straight away (every request checks that the
 link is still active). After turning it off, the next **Reviewer link** makes a new one.
 Links are stored in `portal_share_links`.
+
+## No Place Left SoCal API
+
+`functions/api/npl/` is a small API for the No Place Left SoCal app (a separate static site). It keeps
+daily field reports, outreach places and prayer-hour sign-ups in their own D1 database (`nplsocal`,
+binding `NPL_DB` in `wrangler.toml`), apart from the portal's data. Reads return only totals, places and
+counts; names, stories and prayer notes are stored but never returned. Prayer hours are cancelled with a
+private token kept on the person's phone; only its hash is stored. Tests: `tools/npl-test.mjs`.

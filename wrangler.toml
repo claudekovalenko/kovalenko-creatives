@@ -7,3 +7,9 @@ compatibility_flags = ["nodejs_compat"]
 binding = "DB"
 database_name = "kovalenko-creatives-hub"
 database_id = "1570e160-ff96-4429-bf8a-ebdeac6c2a37"
+
+# The No Place Left SoCal app's data (functions/api/npl), kept apart from the portal.
+[[d1_databases]]
+binding = "NPL_DB"
+database_name = "nplsocal"
+database_id = "f6139c07-511e-45dd-9fd4-e2296b8871f7"
