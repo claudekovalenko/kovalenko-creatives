@@ -1,6 +1,7 @@
 import { allProjects, findProjectByCode } from './_projects.js';
 import { isAdminRequest, makeProjectPass, makeReviewPass } from './_auth.js';
 import { ensureShareTable } from './share.js';
+import { ensureMemberTables } from './_members.js';
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -32,6 +33,18 @@ export async function onRequest(context) {
     if (!(await isAdminRequest(request, context.env))) return json({ error: 'unauthorized' }, 401);
     const DB = context.env.DB;
     const out = [];
+    // Who has each project: collaborators, plus reviewers whose code is still on.
+    await ensureMemberTables(DB);
+    await ensureShareTable(DB);
+    const active = new Set((await DB.prepare('SELECT token FROM portal_share_links WHERE revoked_at IS NULL').all()).results.map(r => r.token));
+    const people = {};
+    for (const r of (await DB.prepare(
+      `SELECT mp.plan_id, mp.role, mp.review_token, m.name, m.email FROM portal_member_projects mp
+       JOIN portal_members m ON m.email = mp.email ORDER BY mp.added_at`).all()).results) {
+      const reviewer = r.role === 'reviewer';
+      if (reviewer && !active.has(r.review_token)) continue;
+      (people[r.plan_id] ||= []).push({ name: r.name, email: r.email, role: reviewer ? 'reviewer' : 'collaborator' });
+    }
     for (const p of Object.values(await allProjects(context.env))) {
       const rows = (await DB.prepare(
         `SELECT kind, urgency, task_id, COUNT(*) n, MAX(created_at) last FROM portal_posts WHERE plan_id = ? GROUP BY kind, urgency, task_id = 'client'`
@@ -46,6 +59,7 @@ export async function onRequest(context) {
         openNotes: sum(r => r.kind === 'sitenote' && r.urgency !== 'done'),
         messages: sum(r => r.kind === 'message'),
         lastActivity: rows.reduce((m, r) => (r.last > m ? r.last : m), ''),
+        people: people[p.id] || [],
       });
     }
     return json({ projects: out });
