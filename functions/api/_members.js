@@ -18,6 +18,9 @@ export function ensureMemberTables(DB) {
       email TEXT NOT NULL, plan_id TEXT NOT NULL, added_at TEXT NOT NULL, PRIMARY KEY (email, plan_id))`).run();
     await DB.prepare(`CREATE TABLE IF NOT EXISTS portal_sessions (
       token_hash TEXT PRIMARY KEY, email TEXT NOT NULL, created_at TEXT NOT NULL, expires_at TEXT NOT NULL)`).run();
+    // Added later: a reviewer row (role 'reviewer') only gives website notes, through its review code.
+    await DB.prepare('ALTER TABLE portal_member_projects ADD COLUMN role TEXT').run().catch(() => {});
+    await DB.prepare('ALTER TABLE portal_member_projects ADD COLUMN review_token TEXT').run().catch(() => {});
   })().catch(e => { ready = null; throw e; });
   return ready;
 }
@@ -64,8 +67,11 @@ export async function memberFromRequest(request, env) {
      WHERE s.token_hash = ? AND s.expires_at > ?`,
   ).bind(await sha256hex(token), new Date().toISOString()).first();
   if (!row) return null;
-  const links = (await env.DB.prepare('SELECT plan_id FROM portal_member_projects WHERE email = ?').bind(row.email).all()).results;
-  return { email: row.email, name: row.name, isOwner: ownerEmails(env).includes(row.email), projects: new Set(links.map(l => l.plan_id)) };
+  const links = (await env.DB.prepare('SELECT plan_id, role, review_token FROM portal_member_projects WHERE email = ?').bind(row.email).all()).results;
+  // Reviewer rows never count as full access; older rows without a role are full access.
+  const full = links.filter(l => l.role !== 'reviewer');
+  const reviews = links.filter(l => l.role === 'reviewer' && l.review_token).map(l => ({ planId: l.plan_id, token: l.review_token }));
+  return { email: row.email, name: row.name, isOwner: ownerEmails(env).includes(row.email), projects: new Set(full.map(l => l.plan_id)), reviews };
 }
 
 export async function startSession(env, email) {

@@ -2141,7 +2141,7 @@
       document.getElementById('google-signin').style.display = '';
       document.getElementById('classic-intro').style.display = 'none';
     }
-    if (me && me.signedIn && !/^R-/i.test(_codeParam || '')) return startMember(me);
+    if (me && me.signedIn) return startMember(me);
     restoreSession();
   }
 
@@ -2171,7 +2171,7 @@
     document.getElementById('my-projects-btn').style.display = 'none';
     const list = document.getElementById('member-projects');
     list.innerHTML = member.projects.length
-      ? member.projects.map(p => `<button class="member-project" onclick="openMemberProject('${esc(p.id)}')"><span><b>${esc(p.name)}</b><small>${esc(p.client || '')}</small></span><span class="go">Open →</span></button>`).join('')
+      ? member.projects.map(p => `<button class="member-project" onclick="openMemberProject('${esc(p.id)}')"><span><b>${esc(p.name)}</b><small>${p.role === 'reviewer' ? 'Website review · notes only' : esc(p.client || '')}</small></span><span class="go">Open →</span></button>`).join('')
       : '<div class="empty-state" style="padding:16px">No projects yet. Start one below, or add one with a project code.</div>';
     if (!member.projects.length) document.getElementById('request-box').open = true;
     loadMyRequests();

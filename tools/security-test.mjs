@@ -252,6 +252,37 @@ check((await call(projects, `/api/projects?code=${link.data.token}`)).status ===
 const fresh = await call(share, '/api/share', { method: 'POST', headers: A, body: { plan_id: 'jpn-mvp' } });
 check(fresh.data.token !== link.data.token, 'after turning a link off, a new reviewer link is made');
 
+// Reviewers who sign in with Google: their code sets their access.
+const rev = await googleSignIn('rita@example.com', 'Rita Reviewer');
+const RG = { cookie: rev.cookie, origin: ORIGIN };
+check((await call(me, '/api/me', { method: 'POST', headers: RG, body: { code: 'R-AAAA-BBBB-CCCC' } })).status === 404, 'a made-up reviewer code is refused');
+const added = await call(me, '/api/me', { method: 'POST', headers: RG, body: { code: fresh.data.token.toLowerCase() } });
+check(added.status === 201 && added.data.project.role === 'reviewer' && added.data.project.id === 'jpn-mvp', 'a Google account can add a reviewer code and gets reviewer access');
+const revMe = (await call(me, '/api/me', { headers: RG })).data;
+check(revMe.projects.some(p => p.id === 'jpn-mvp' && p.role === 'reviewer'), 'the reviewer project stays on the account');
+for (const k of ['task', 'update', 'history', 'idea', 'link']) check((await call(posts, `/api/posts?plan_id=jpn-mvp&kind=${k}`, { headers: RG })).status === 401, `a signed-in reviewer cannot see ${k}s`);
+check((await call(posts, '/api/posts?plan_id=jpn-mvp&kind=message', { headers: RG })).status === 401, 'a signed-in reviewer cannot read the project chat');
+check((await call(posts, '/api/posts', { method: 'POST', headers: RG, body: { plan_id: 'jpn-mvp', author_name: 'x', body: 'hi', kind: 'message' } })).status === 401, 'a signed-in reviewer cannot post in the project chat');
+check((await call(meetings, '/api/meetings?plan_id=jpn-mvp', { headers: RG })).status === 401, 'a signed-in reviewer cannot see meetings');
+const RP = { 'X-Project-Access': added.data.project.access, 'X-Portal-Name': 'Rita Reviewer' };
+check((await call(posts, '/api/posts?plan_id=jpn-mvp&kind=sitenote', { headers: RP })).status === 200, 'with the review pass, a signed-in reviewer reads website notes');
+check((await call(posts, '/api/posts?plan_id=jpn-mvp&kind=task', { headers: RP })).status === 401, 'the review pass does not open tasks');
+const peopleOf = async () => (await call(projects, '/api/projects?all=1', { headers: A })).data.projects.find(p => p.id === 'jpn-mvp').people;
+const ppl = await peopleOf();
+check(ppl.some(u => u.email === 'rita@example.com' && u.role === 'reviewer') && ppl.some(u => u.role === 'collaborator'), 'All projects lists who has the project and their access');
+check((await call(projects, '/api/projects?all=1', { headers: RG })).status === 401 && (await call(projects, '/api/projects?all=1', { headers: P })).status === 401, 'only Ivan sees who has each project');
+await call(share, `/api/share?token=${fresh.data.token}`, { method: 'DELETE', headers: A });
+check(!(await call(me, '/api/me', { headers: RG })).data.projects.some(p => p.id === 'jpn-mvp'), 'turning the link off removes the project from the reviewer\'s account');
+check((await call(posts, '/api/posts?plan_id=jpn-mvp&kind=sitenote', { headers: RP })).status === 401, 'turning the link off stops the reviewer\'s pass');
+check(!(await peopleOf()).some(u => u.email === 'rita@example.com'), 'All projects drops reviewers whose code was turned off');
+const link3 = (await call(share, '/api/share', { method: 'POST', headers: A, body: { plan_id: 'jpn-mvp' } })).data.token;
+await call(me, '/api/me', { method: 'POST', headers: RG, body: { code: link3 } });
+const up = await call(me, '/api/me', { method: 'POST', headers: RG, body: { code: 'JPN2026' } });
+check(up.status === 201 && !up.data.project.role && (await call(posts, '/api/posts?plan_id=jpn-mvp&kind=task', { headers: RG })).status === 200, 'a project code upgrades a reviewer to full access');
+const again = await call(me, '/api/me', { method: 'POST', headers: RG, body: { code: link3 } });
+check(again.data.project.role !== 'reviewer' && (await call(posts, '/api/posts?plan_id=jpn-mvp&kind=task', { headers: RG })).status === 200, 'adding a reviewer code never lowers full access');
+check((await peopleOf()).some(u => u.email === 'rita@example.com' && u.role === 'collaborator'), 'All projects shows the upgraded person as a collaborator');
+
 for (const p of passes) console.log(`  ok    ${p}`);
 for (const f of failures) console.log(`  FAIL  ${f}`);
 console.log(`\nSecurity: ${passes.length} passed, ${failures.length} failed`);
