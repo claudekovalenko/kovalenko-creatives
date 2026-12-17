@@ -13,6 +13,7 @@ import * as meetings from '../functions/api/meetings.js';
 import * as requests from '../functions/api/requests.js';
 import * as inquiry from '../functions/api/inquiry.js';
 import * as share from '../functions/api/share.js';
+import * as files from '../functions/api/files.js';
 
 process.removeAllListeners('warning');
 const sqlite = new DatabaseSync(':memory:');
@@ -252,6 +253,48 @@ check((await call(projects, `/api/projects?code=${link.data.token}`)).status ===
 const fresh = await call(share, '/api/share', { method: 'POST', headers: A, body: { plan_id: 'jpn-mvp' } });
 check(fresh.data.token !== link.data.token, 'after turning a link off, a new reviewer link is made');
 
+{
+// Attachments: files on edits and notes follow the project's access rules.
+const fileCall = async (path, { method = 'GET', bytes, type = 'application/octet-stream', headers = {} } = {}) => {
+  const res = await files.onRequest({ request: new Request(ORIGIN + path, { method, headers: { 'content-type': type, ...headers }, body: bytes }), env });
+  return { status: res.status, res };
+};
+const as = name => ({ 'X-Project-Access': opened.access, 'X-Portal-Name': name });
+const png = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10, 1, 2, 3]);
+const up = await fileCall('/api/files?plan_id=jpn-mvp&name=shot.png', { method: 'POST', bytes: png, type: 'image/png', headers: as('Craig') });
+const upId = up.status === 201 ? (await up.res.json()).id : null;
+check(!!upId, 'a collaborator can attach a photo');
+check((await fileCall('/api/files?plan_id=jpn-mvp&name=x.png', { method: 'POST', bytes: png, type: 'image/png' })).status === 401, 'attaching without a pass is refused');
+check((await fileCall(`/api/files?id=${upId}`)).status === 401, 'opening a file without a pass is refused');
+const got = await fileCall(`/api/files?id=${upId}`, { headers: P });
+check(got.status === 200 && Buffer.from(await got.res.arrayBuffer()).equals(Buffer.from(png)) && got.res.headers.get('content-type') === 'image/png', 'with the pass, the photo comes back exactly');
+check((await fileCall('/api/files?plan_id=jpn-mvp&name=page.html', { method: 'POST', bytes: new TextEncoder().encode('<script>alert(1)</script>'), type: 'text/html', headers: P })).status === 415, 'web pages and scripts cannot be attached');
+check((await fileCall('/api/files?plan_id=jpn-mvp&name=big.pdf', { method: 'POST', bytes: new Uint8Array(10 * 1024 * 1024 + 1), type: 'application/pdf', headers: P })).status === 413, 'files over 10 MB are refused');
+const bigBytes = Uint8Array.from({ length: 2600000 }, (_, i) => (i * 31) % 251);
+const bigUp = await fileCall('/api/files?plan_id=jpn-mvp&name=plan.pdf', { method: 'POST', bytes: bigBytes, type: 'application/pdf', headers: as('Craig') });
+const bigId = (await bigUp.res.json()).id;
+const bigGot = await fileCall(`/api/files?id=${bigId}`, { headers: P });
+check(Buffer.from(await bigGot.res.arrayBuffer()).equals(Buffer.from(bigBytes)), 'a file larger than one database row comes back intact');
+const docUp = await fileCall('/api/files?plan_id=jpn-mvp&name=notes.docx', { method: 'POST', bytes: new Uint8Array([80, 75, 3, 4]), type: '', headers: as('Craig') });
+const docId = (await docUp.res.json()).id;
+const docGot = await fileCall(`/api/files?id=${docId}`, { headers: P });
+check(docGot.res.headers.get('content-type') === 'application/octet-stream' && /^attachment/.test(docGot.res.headers.get('content-disposition')) && docGot.res.headers.get('x-content-type-options') === 'nosniff', 'documents always download, never open as a page');
+const ivanFile = await fileCall('/api/files?plan_id=jpn-mvp&name=ivan.png', { method: 'POST', bytes: png, type: 'image/png', headers: A });
+const ivanId = (await ivanFile.res.json()).id;
+check((await fileCall(`/api/files?id=${ivanId}`, { method: 'DELETE', headers: as('Ivan') })).status === 403, 'nobody can delete Ivan’s files by typing his name');
+check((await fileCall(`/api/files?id=${docId}`, { method: 'DELETE', headers: as('Pat') })).status === 403, 'people cannot delete someone else’s file');
+check((await fileCall(`/api/files?id=${docId}`, { method: 'DELETE', headers: as('Craig') })).status === 200, 'people can delete their own file');
+const noteWithFiles = await call(posts, '/api/posts', { method: 'POST', headers: as('Craig'), body: { plan_id: 'jpn-mvp', author_name: 'Craig', kind: 'sitenote', body: JSON.stringify({ text: 'See photo', attachments: [{ id: upId, name: 'shot.png', type: 'image/png', size: png.length }, { id: ivanId }] }) } });
+const edited = await call(posts, `/api/posts?id=${noteWithFiles.data.id}`, { method: 'PATCH', headers: as('Craig'), body: { body: JSON.stringify({ text: 'See photo (updated)', attachments: [{ id: upId }, { id: ivanId }], edited_at: new Date().toISOString() }) } });
+check(edited.status === 200, 'people can edit their own note');
+check((await call(posts, `/api/posts?id=${noteWithFiles.data.id}`, { method: 'PATCH', headers: as('Pat'), body: { body: '{"text":"hijacked"}' } })).status === 403, 'people cannot edit someone else’s note');
+await call(posts, `/api/posts?id=${noteWithFiles.data.id}`, { method: 'DELETE', headers: as('Craig') });
+check((await fileCall(`/api/files?id=${upId}`, { headers: P })).status === 404 && (await fileCall(`/api/files?id=${ivanId}`, { headers: P })).status === 404, 'deleting a note deletes its attachments');
+check((await fileCall(`/api/files?id=${bigId}`, { headers: P })).status === 200, 'other files stay when a note is deleted');
+const otherUp = await fileCall('/api/files?plan_id=other-client&name=x.png', { method: 'POST', bytes: png, type: 'image/png', headers: P });
+check(otherUp.status === 401, 'a pass for one project cannot attach files to another');
+
+}
 for (const p of passes) console.log(`  ok    ${p}`);
 for (const f of failures) console.log(`  FAIL  ${f}`);
 console.log(`\nSecurity: ${passes.length} passed, ${failures.length} failed`);

@@ -206,6 +206,18 @@ dashboard, or next to the project name inside it): **Collaborator link** copies 
 link is still active). After turning it off, the next **Reviewer link** makes a new one.
 Links are stored in `portal_share_links`.
 
+## Attachments and editing notes
+
+On a project's **Edits & notes** tab, **Attach photos or files** adds photos, PDFs, Word, Excel, PowerPoint,
+text or zip files (up to 10 MB each) to a new edit. Each note shows its photos as thumbnails and other files by
+name; tapping one opens or downloads it. **Edit** on a note changes its text and adds or removes files; edited
+notes say "(edited)". People can edit and delete their own notes; Ivan can edit any.
+
+Files are kept in the portal's D1 database (`portal_files`, with the bytes in 1 MB pieces in
+`portal_file_chunks`), so no other storage service is needed. `functions/api/files.js` checks the same project
+pass as notes; reviewers can attach files too. Documents always download and are never shown as a web page.
+Deleting a note deletes its files. Each project can hold up to 300 MB of attachments.
+
 ## No Place Left SoCal API
 
 `functions/api/npl/` is a small API for the No Place Left SoCal app (a separate static site). It keeps

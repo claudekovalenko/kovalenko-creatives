@@ -394,6 +394,23 @@
       .add-task-form-row { flex-direction: column; align-items: stretch; }
       .add-task-form-actions { margin-left: 0; }
     }
+    /* Attachments and editing on website notes */
+    .attach-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+    .btn-attach { background: none; border: 1px dashed var(--border); color: var(--muted); padding: 6px 12px; border-radius: 8px; font-size: 12px; cursor: pointer; font-family: var(--sans); }
+    .btn-attach:hover { color: var(--accent); border-color: var(--accent); }
+    .file-chip { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 4px 6px 4px 10px; border-radius: 20px; font-size: 12px; cursor: pointer; font-family: var(--sans); }
+    .file-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px; }
+    .file-chip small { color: var(--muted); }
+    .file-chip:hover { border-color: var(--accent); }
+    .file-chip .x { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 12px; padding: 0 4px; }
+    .file-chip .x:hover { color: var(--danger); }
+    .note-files { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .note-thumb { width: 96px; height: 72px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); padding: 0; overflow: hidden; cursor: pointer; }
+    .note-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .note-thumb:hover { border-color: var(--accent); }
+    .tc-edit { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 12px; padding: 2px 6px; border-radius: 4px; }
+    .tc-edit:hover { color: var(--accent); }
+    .tc-edited { color: var(--muted); font-size: 11px; }
   </style>
 </head>
 <body>
@@ -549,6 +566,10 @@
         <textarea id="edit-input" rows="2" placeholder="e.g. Bigger button on the home page" oninput="autoGrow(this)"></textarea>
         <button class="btn-save-task" id="edit-btn" onclick="addEdit()">Add edit</button>
       </div>
+      <div class="attach-row" id="edit-files">
+        <button type="button" class="btn-attach" onclick="document.getElementById('edit-file-input').click()">📎 Attach photos or files</button>
+      </div>
+      <input type="file" id="edit-file-input" multiple hidden onchange="pickFiles(this, 'new')">
     </div>
     <div class="top-card" id="review-chat-card">
       <div class="top-card-label">Comments on the website</div>
@@ -1643,6 +1664,7 @@
     countEl.textContent = openCount ? `${openCount} edit${openCount === 1 ? '' : 's'} waiting · see all →` : 'All edits done · see the list →';
     const el = document.getElementById('sitenotes-list');
     if (!notes.length) { el.innerHTML = '<div class="empty-state">No notes on the website yet.</div>'; return; }
+    siteNotes = notes;
     el.innerHTML = notes.slice().reverse().map(n => {
       let d = {}; try { d = JSON.parse(n.body); } catch {}
       const replies = msgs.filter(m => m.task_id === n.id);
@@ -1651,24 +1673,157 @@
         <div class="tc-meta"><span class="tc-name">${esc(n.author_name)}</span><span class="tc-time">${fmt(n.created_at)}${d.path ? ' · ' + esc(d.path) : ''}</span>
           ${done ? '<span class="tag-badge tag-idea">resolved</span>' : ''}
           ${d.url ? `<a class="btn-task-comments" style="margin-left:auto;text-decoration:none" target="_blank" rel="noopener" href="${esc(noteModeUrl(d.url, n.id))}">View on page ↗</a>` : `<span class="tag-badge tag-question" style="margin-left:auto">edit</span>`}
+          ${canEditNote(n) ? `<button class="tc-edit" onclick="editSiteNote('${n.id}')" title="Edit">✎ Edit</button>` : ''}
           ${(isAdmin() || n.author_name === currentUser) ? `<button class="tc-del" onclick="deleteSiteNote('${n.id}')" title="Delete">✕</button>` : ''}</div>
-        <div class="tc-body" style="margin-top:4px">${linkify(d.text || '')}</div>
+        <div id="note-view-${n.id}">
+          <div class="tc-body" style="margin-top:4px">${linkify(d.text || '')}${d.edited_at ? ` <span class="tc-edited">(edited)</span>` : ''}</div>
+          ${noteFilesHtml(d.attachments)}
+        </div>
         ${replies.map(r => `<div style="margin:8px 0 0 14px;font-size:13px"><b>${esc(r.author_name)}</b> <span class="tc-time">${fmt(r.created_at)}</span><div class="tc-body">${linkify(r.body)}</div></div>`).join('')}
       </div>`;
     }).join('');
+    loadThumbs(el);
+  }
+
+  // ── Attachments ──
+  // Files go to /api/files (kept in the portal database, up to 10 MB each) and the note keeps
+  // their ids, names and types. They are fetched with the project pass, so images and downloads
+  // go through fetch() and a blob link rather than a plain URL.
+  let siteNotes = [];
+  const pendingFiles = { new: [] };
+  const MAX_FILE_MB = 10;
+  const sizeLabel = b => b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
+  const isImage = t => /^image\/(jpeg|png|gif|webp)$/.test(t || '');
+  const canEditNote = n => isAdmin() || (n.author_name === currentUser && n.author_name.toLowerCase() !== 'ivan');
+
+  // Attachment lists come from the note's text, so only well-formed ids are used and names are fully escaped.
+  const escAttr = v => esc(v).replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  function noteFilesHtml(list, removable) {
+    list = (Array.isArray(list) ? list : []).filter(f => f && /^file-[A-Za-z0-9-]+$/.test(String(f.id)))
+      .map(f => ({ id: f.id, name: String(f.name || 'file'), type: String(f.type || ''), size: Number(f.size) || 0 }));
+    if (!list.length) return '';
+    return `<div class="note-files">${list.map((f, i) => isImage(f.type) && !removable
+      ? `<button type="button" class="note-thumb" title="${escAttr(f.name)}" onclick="openFile('${f.id}')"><img data-file="${f.id}" alt="${escAttr(f.name)}"></button>`
+      : `<span class="file-chip" role="button" tabindex="0" onclick="openFile('${f.id}')" title="${escAttr(f.name)}">📄 <span>${esc(f.name)}</span> <small>${sizeLabel(f.size || 0)}</small>${removable ? `<button type="button" class="x" title="Remove" onclick="event.stopPropagation();${removable}(${i})">✕</button>` : ''}</span>`).join('')}</div>`;
+  }
+
+  const blobCache = new Map();
+  async function fileBlob(id) {
+    if (!blobCache.has(id)) blobCache.set(id, fetch(`/api/files?id=${encodeURIComponent(id)}`).then(r => { if (!r.ok) throw new Error(); return r.blob(); })
+      .catch(e => { blobCache.delete(id); throw e; }));
+    return blobCache.get(id);
+  }
+  function loadThumbs(root) {
+    root.querySelectorAll('img[data-file]').forEach(img => fileBlob(img.dataset.file)
+      .then(b => { img.src = URL.createObjectURL(b); })
+      .catch(() => { img.closest('.note-thumb').textContent = '🖼'; }));
+  }
+  async function openFile(id) {
+    const all = siteNotes.flatMap(n => { try { return JSON.parse(n.body).attachments || []; } catch { return []; } }).concat(pendingFiles.new, editingFiles || []);
+    const f = all.find(x => x && x.id === id) || { name: 'file' };
+    const inline = isImage(f.type) || f.type === 'application/pdf';
+    const win = inline ? window.open('', '_blank') : null;
+    try {
+      const url = URL.createObjectURL(await fileBlob(id));
+      if (win) { win.location.href = url; return; }
+      const a = document.createElement('a'); a.href = url; a.download = f.name; document.body.appendChild(a); a.click(); a.remove();
+    } catch { if (win) win.close(); alert('Could not open that file.'); }
+  }
+
+  async function uploadFile(file) {
+    const r = await fetch(`/api/files?plan_id=${encodeURIComponent(currentProject.id)}&name=${encodeURIComponent(file.name)}`, {
+      method: 'POST', headers: { 'Content-Type': file.type || 'application/octet-stream' }, body: file });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || 'Could not attach ' + file.name);
+    return d;
+  }
+
+  // Uploads straight away, so the note only saves once its files are safely stored.
+  async function pickFiles(input, slot) {
+    const files = [...input.files];
+    input.value = '';
+    const row = document.getElementById(slot === 'new' ? 'edit-files' : 'note-edit-files');
+    const btn = row.querySelector('.btn-attach');
+    for (const file of files) {
+      if (file.size > MAX_FILE_MB * 1048576) { alert(`${file.name} is over ${MAX_FILE_MB} MB. Attach a smaller file.`); continue; }
+      btn.disabled = true; btn.textContent = 'Uploading ' + file.name + '…';
+      try { (slot === 'new' ? pendingFiles.new : editingFiles).push(await uploadFile(file)); }
+      catch (e) { alert(e.message); }
+    }
+    btn.disabled = false; btn.textContent = '📎 Attach photos or files';
+    slot === 'new' ? drawPending() : drawEditFiles();
+  }
+  function drawPending() {
+    const row = document.getElementById('edit-files');
+    row.querySelector('.note-files')?.remove();
+    row.insertAdjacentHTML('afterbegin', noteFilesHtml(pendingFiles.new, 'removePending'));
+  }
+  function removePending(i) {
+    const [f] = pendingFiles.new.splice(i, 1);
+    if (f) fetch(`/api/files?id=${encodeURIComponent(f.id)}`, { method: 'DELETE' });
+    drawPending();
+  }
+
+  // ── Editing a note ──
+  let editingId = null, editingFiles = null;
+  function editSiteNote(id) {
+    if (editingId && editingId !== id) loadSiteNotes();
+    const n = siteNotes.find(x => x.id === id);
+    if (!n) return;
+    let d = {}; try { d = JSON.parse(n.body); } catch { d = { text: n.body }; }
+    editingId = id; editingFiles = (d.attachments || []).slice();
+    const view = document.getElementById('note-view-' + id);
+    view.innerHTML = `<textarea class="chat-edit-input" id="note-edit-text" rows="3" maxlength="5000" oninput="autoGrow(this)" style="margin-top:6px"></textarea>
+      <div class="attach-row" id="note-edit-files"><button type="button" class="btn-attach" onclick="document.getElementById('note-edit-file-input').click()">📎 Attach photos or files</button></div>
+      <input type="file" id="note-edit-file-input" multiple hidden onchange="pickFiles(this, 'edit')">
+      <div class="chat-edit-actions"><button class="btn-edit-save" onclick="saveSiteNote()">Save</button><button class="btn-edit-cancel" onclick="cancelNoteEdit()">Cancel</button></div>`;
+    const ta = document.getElementById('note-edit-text');
+    ta.value = d.text || '';
+    autoGrow(ta); ta.focus();
+    drawEditFiles();
+  }
+  function drawEditFiles() {
+    const row = document.getElementById('note-edit-files');
+    if (!row) return;
+    row.querySelector('.note-files')?.remove();
+    row.insertAdjacentHTML('afterbegin', noteFilesHtml(editingFiles, 'removeEditFile'));
+  }
+  function removeEditFile(i) { editingFiles.splice(i, 1); drawEditFiles(); }
+  function cancelNoteEdit() {
+    const n = siteNotes.find(x => x.id === editingId);
+    let before = []; try { before = JSON.parse(n.body).attachments || []; } catch {}
+    // Files added during this edit and not saved are removed again.
+    for (const f of editingFiles || []) if (!before.some(b => b.id === f.id)) fetch(`/api/files?id=${encodeURIComponent(f.id)}`, { method: 'DELETE' });
+    editingId = null; editingFiles = null;
+    loadSiteNotes();
+  }
+  async function saveSiteNote() {
+    const n = siteNotes.find(x => x.id === editingId);
+    const text = document.getElementById('note-edit-text').value.trim();
+    if (!n || (!text && !editingFiles.length)) return;
+    let d = {}; try { d = JSON.parse(n.body); } catch { d = {}; }
+    const removed = (d.attachments || []).filter(a => !editingFiles.some(f => f.id === a.id));
+    const body = JSON.stringify({ ...d, text, attachments: editingFiles, edited_at: new Date().toISOString() });
+    const r = await fetch(`/api/posts?id=${encodeURIComponent(n.id)}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ body }) });
+    if (!r.ok) { alert('Could not save the change. Try again.'); return; }
+    for (const f of removed) fetch(`/api/files?id=${encodeURIComponent(f.id)}`, { method: 'DELETE' });
+    editingId = null; editingFiles = null;
+    loadSiteNotes();
   }
 
   async function addEdit(inputId = 'edit-input', btnId = 'edit-btn') {
     const input = document.getElementById(inputId);
     const text = input.value.trim();
-    if (!text) return;
+    const files = inputId === 'edit-input' ? pendingFiles.new : [];
+    if (!text && !files.length) return;
     const btn = document.getElementById(btnId);
     btn.disabled = true;
     try {
       const r = await fetch('/api/posts', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ plan_id: currentProject.id, kind: 'sitenote', author_name: currentUser, urgency: 'open', body: JSON.stringify({ text }) }) });
+        body: JSON.stringify({ plan_id: currentProject.id, kind: 'sitenote', author_name: currentUser, urgency: 'open', body: JSON.stringify(files.length ? { text, attachments: files } : { text }) }) });
       if (!r.ok) throw new Error();
       input.value = ''; autoGrow(input);
+      if (files.length) { pendingFiles.new = []; drawPending(); }
       await loadSiteNotes();
       if (inputId !== 'edit-input') {
         const c = document.getElementById('edits-cta-count');

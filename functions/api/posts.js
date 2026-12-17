@@ -1,5 +1,6 @@
 import { isAdminRequest, isNotesRequest, projectFromRequest, reviewFromRequest } from './_auth.js';
 import { memberFromRequest, sameOrigin } from './_members.js';
+import { deleteFiles } from './files.js';
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -160,6 +161,12 @@ export async function onRequest(context) {
       if (!own) return forbidden();
     }
     await env.DB.prepare('DELETE FROM portal_posts WHERE id = ?').bind(id).run();
+    // A deleted note takes its attachments with it.
+    if (target && target.kind === 'sitenote') {
+      let ids = [];
+      try { ids = (JSON.parse(target.body).attachments || []).map(a => a && a.id).filter(Boolean); } catch { /* plain text note */ }
+      await deleteFiles(env.DB, target.plan_id, ids);
+    }
     if (target && target.kind === 'task') await logHistory(target.plan_id, id, target.urgency === 'pending' ? 'declined' : 'removed', taskText(target.body));
     // Also delete comments on this task
     await env.DB.prepare("DELETE FROM portal_posts WHERE task_id = ? AND kind != 'history'").bind(id).run();
