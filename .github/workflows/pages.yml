@@ -22,6 +22,9 @@ jobs:
       # Nobody can read or change a client project's posts without that project's pass.
       - name: Portal security tests
         run: node tools/security-test.mjs
+      # Many people at once: no leaked access, no lost posts, limits hold.
+      - name: Portal stress test
+        run: node tools/stress-test.mjs
       # Load the page in a real browser at phone, tablet and desktop sizes: layout, accessibility,
       # keyboard use, screenshots, assistant, security policy and what search engines read.
       - name: Install test tools

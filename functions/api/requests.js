@@ -71,9 +71,12 @@ export async function onRequest({ request, env }) {
     const open = await env.DB.prepare(`SELECT COUNT(*) n FROM portal_requests WHERE email = ? AND status = 'new'`).bind(member.email).first();
     if (open.n >= MAX_OPEN) return json({ error: 'You already have requests waiting. Ivan will get back to you on those first.' }, 429);
     const id = rid('req');
+    // The limit is checked again inside the insert, so simultaneous requests cannot slip past it.
     await env.DB.prepare(
-      'INSERT INTO portal_requests (id, email, name, org, template, details, timeline, budget, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
-    ).bind(id, member.email, member.name, org, template, details, String(data.timeline || '').trim().slice(0, 200) || null, budget, new Date().toISOString()).run();
+      `INSERT INTO portal_requests (id, email, name, org, template, details, timeline, budget, created_at)
+       SELECT ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE (SELECT COUNT(*) FROM portal_requests WHERE email = ? AND status = 'new') < ?`,
+    ).bind(id, member.email, member.name, org, template, details, String(data.timeline || '').trim().slice(0, 200) || null, budget, new Date().toISOString(), member.email, MAX_OPEN).run();
+    if (!(await env.DB.prepare('SELECT 1 FROM portal_requests WHERE id = ?').bind(id).first())) return json({ error: 'You already have requests waiting. Ivan will get back to you on those first.' }, 429);
     return json({ id }, 201);
   }
 

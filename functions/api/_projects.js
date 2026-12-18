@@ -13,6 +13,9 @@ export const PROJECTS = {
   'redeemer-kona': { id: 'redeemer-kona', name: 'Redeemer Church website', client: 'Redeemer Church, Kailua-Kona', code: 'REDEEMER2026' },
   'npl-socal': { id: 'npl-socal', name: 'No Place Left SoCal website', client: 'No Place Left SoCal', code: 'NPL-GQZ4-86TG' },
   'petrol-club': { id: 'petrol-club', name: 'The Petrol Club website', client: 'The Petrol Club', code: 'PETROL-97S6-JE5Z' },
+  // The studio's own site and portal. The release checker records each release here and asks Ivan
+  // its questions here. The code is not given to anyone.
+  'kc-site': { id: 'kc-site', name: 'Kovalenko Creatives site and portal', client: 'Kovalenko Creatives', code: 'KC-K92R-5FG3' },
 };
 
 export const projectByCode = code => Object.values(PROJECTS).find(p => p.code === String(code || '').trim().toUpperCase()) || null;

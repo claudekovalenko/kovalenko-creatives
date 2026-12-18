@@ -89,7 +89,7 @@ The check workflow runs both on every push and pull request.
 
 ## Automated updates
 
-The site is set up so AI agents can make routine updates safely. `CLAUDE.md` tells them what they may change and what must never be published. `npm test` enforces the mechanical parts (see Testing above). The check workflow runs it on every push and pull request. Cloudflare publishes whatever reaches the production branch, so run `npm test` before pushing there.
+The site is set up so AI agents can make routine updates safely. `CLAUDE.md` tells them what they may change and what must never be published. `npm test` enforces the mechanical parts (see Testing above). The check workflow runs it on every push and pull request. Cloudflare publishes whatever reaches the production branch, so updates go to the `staging` branch first and the release checker moves them live (see Releases).
 
 ## Accessibility
 
@@ -213,3 +213,31 @@ daily field reports, outreach places and prayer-hour sign-ups in their own D1 da
 binding `NPL_DB` in `wrangler.toml`), apart from the portal's data. Reads return only totals, places and
 counts; names, stories and prayer notes are stored but never returned. Prayer hours are cancelled with a
 private token kept on the person's phone; only its hash is stored. Tests: `tools/npl-test.mjs`.
+
+## Releases (staging and the release checker)
+
+Updates are pushed to the `staging` branch, never straight to the production branch
+(`claude/elegant-babbage-szpgtj`). GitHub runs the full checks on every push to staging: site check,
+security tests, stress test and browser tests.
+
+The **release checker** is an hourly Claude scheduled task. When staging has commits that are not live yet, it:
+
+1. Waits for GitHub's checks on staging to pass. If they fail, nothing goes live.
+2. Reads each commit's `Requested: ...` line and the change itself, and checks that the change does what
+   was asked, keeps to `CLAUDE.md`, and doesn't touch anything else.
+3. If everything is clear, it fast-forwards the production branch to staging (Cloudflare then publishes it)
+   and records the release as an **update** in the portal project *Kovalenko Creatives site and portal*
+   (`kc-site`).
+4. If something is unclear or needs the owner, it does not release. It adds a **pending** task by
+   "Studio assistant" to `kc-site` with its question, which shows under **Needs your attention**. Approving
+   the task (or answering in its thread) tells the checker to go ahead on its next run; deleting it means
+   don't release.
+
+The checker never force-pushes, never rewrites history, never edits code itself, and never messages clients.
+`kc-site` is the studio's own project: its code is not given to anyone, so only the owner sees it.
+
+**Stress test.** `tools/stress-test.mjs` runs the real portal functions against an in-memory database with
+many people at once: 60 simultaneous sign-ins, a burst of 300 messages, 150 unauthorised requests, 40 code
+guesses, a review link turned off mid-traffic, and floods of inquiries and project requests. It checks that
+nobody gets access they shouldn't, nothing is lost or duplicated, and the limits hold. It never touches the
+live site. Run `npm run stress`.

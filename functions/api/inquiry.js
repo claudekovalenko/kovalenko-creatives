@@ -49,8 +49,15 @@ export async function onRequest({ request, env }) {
   if (recent.n >= MAX_PER_HOUR) return json({ error: 'Lots of inquiries right now. Please try again in an hour, or email kovalenkocreatives@gmail.com.' }, 429);
 
   const id = `req-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  // The limits are checked again inside the insert itself, so a burst of simultaneous inquiries
+  // cannot all slip past the counts above.
   await env.DB.prepare(
-    'INSERT INTO portal_requests (id, email, name, org, template, details, timeline, budget, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
-  ).bind(id, email, name, org, template, details, timeline, budget, new Date().toISOString()).run();
+    `INSERT INTO portal_requests (id, email, name, org, template, details, timeline, budget, created_at)
+     SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?
+     WHERE (SELECT COUNT(*) FROM portal_requests WHERE created_at > ?) < ?
+       AND (SELECT COUNT(*) FROM portal_requests WHERE email = ? AND status = 'new') < ?`,
+  ).bind(id, email, name, org, template, details, timeline, budget, new Date().toISOString(), since, MAX_PER_HOUR, email, MAX_OPEN_PER_EMAIL).run();
+  const saved = await env.DB.prepare('SELECT 1 FROM portal_requests WHERE id = ?').bind(id).first();
+  if (!saved) return json({ error: 'Lots of inquiries right now. Please try again in an hour, or email kovalenkocreatives@gmail.com.' }, 429);
   return json({ ok: true }, 201);
 }

@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "check": "node tools/check.mjs",
-    "test": "node tools/check.mjs && node tools/security-test.mjs && node tools/npl-test.mjs && node tools/browser-test.mjs"
+    "stress": "node tools/stress-test.mjs",
+    "test": "node tools/check.mjs && node tools/security-test.mjs && node tools/stress-test.mjs && node tools/npl-test.mjs && node tools/browser-test.mjs"
   },
   "devDependencies": {
     "axe-core": "4.14.0",
