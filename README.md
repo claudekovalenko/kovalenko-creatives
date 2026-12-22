@@ -175,7 +175,7 @@ Requests appear at the top of the owner dashboard under **New project requests**
 
 **Changes to an existing project** use the same form (**New project or request** > **A change to a project**).
 A client's change becomes a task in that project's plan and waits for approval under **Needs your attention**.
-The owner has the same form on All projects: a change goes straight into the plan, and a new project can
+The owner has the same form behind **New request** on the dashboard: a change goes straight into the plan, and a new project can
 include the client's name and email.
 
 **From Claude Code**, type `/new-request` and say what is needed. It runs `tools/new-request.mjs`, which posts

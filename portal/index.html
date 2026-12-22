@@ -282,19 +282,58 @@
     .dash-flag { font-size: 11px; font-weight: 600; color: var(--bg); background: var(--accent); border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
     .dash-dot { background: var(--border); }
     .dash-dot.on { background: var(--accent); box-shadow: 0 0 0 4px rgb(79 209 161 / .15); }
-    /* All projects: one line per project; people and share links are behind ⋯ */
-    .dash-hello { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; margin: 0 0 16px; }
-    #projects-screen { padding-top: 24px; }
-    #projects-screen .dash-section { margin: 20px 0 8px; }
-    #projects-screen .dash-row { min-height: 46px; padding: 6px 8px 6px 14px; gap: 10px; }
-    #projects-screen .dash-title { font-size: 14px; white-space: nowrap; }
-    #projects-screen .dash-row .dash-sub { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    #projects-list .dash-pct { width: 34px; text-align: right; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
-    #projects-list .share-menu > summary { justify-content: center; width: 40px; min-height: 34px; padding: 0; font-size: 18px; border-color: transparent; }
-    #projects-screen .request-card { padding: 11px 14px; }
-    #projects-screen #request-area > .dash-section, #projects-screen #req-sub { display: none; }
-    #projects-screen .request-card summary b { font-size: 14px; font-weight: 500; }
-    #projects-screen .req-owner { padding: 12px 14px; }
+    /* Owner dashboard. The ring around a project's initials is how much of its plan is done. */
+    #projects-screen { max-width: 1080px; padding-top: 36px; }
+    .dash-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 28px; }
+    .dash-hello { font-size: clamp(26px, 4vw, 34px); font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; margin: 0; }
+    .dash-summary { margin: 6px 0 0; font-size: 15px; color: var(--muted); }
+    .dash-new { flex-shrink: 0; min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: var(--accent); color: #0b0f14; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .dash-new[aria-expanded="true"] { background: var(--surface); color: var(--text); box-shadow: inset 0 0 0 1px var(--border); }
+    #projects-screen #request-area > .dash-section, #projects-screen .request-card summary { display: none; }
+    #projects-screen .request-card { margin-bottom: 28px; padding: 20px; }
+    #projects-screen .request-card:not(:has(details[open])) { padding: 0; border: 0; background: none; margin-bottom: 0; }
+    #projects-screen .request-form { margin-top: 0; }
+    #projects-screen .req-thanks { margin: 0 0 24px; }
+    .dash-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
+    .dash-side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; align-content: start; min-width: 0; }
+    .dash-cols.clear .dash-side { display: none; }
+    @media (min-width: 960px) {
+      .dash-cols:not(.clear) { grid-template-columns: minmax(0, 1fr) 400px; gap: 40px; }
+      .dash-cols:not(.clear) .dash-side { grid-column: 2; grid-row: 1; }
+      .dash-cols:not(.clear) .dash-main-col { grid-column: 1; grid-row: 1; }
+    }
+    #projects-screen .dash-section { margin: 0 0 10px; font-family: inherit; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; text-transform: none; color: var(--text); }
+    #projects-screen .dash-section .count { font-weight: 400; opacity: 1; color: var(--muted); margin-left: 4px; }
+    #projects-screen .dash-list { border-radius: 14px; }
+    #projects-screen .dash-row { position: relative; min-height: 64px; padding: 10px 10px 10px 14px; gap: 14px; }
+    #projects-screen .dash-title { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; }
+    #projects-screen .dash-sub { font-size: 13px; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #projects-screen:has(.dash-cols.clear) { max-width: 768px; }
+    @media (max-width: 600px) {
+      #projects-screen { padding-top: 26px; }
+      .dash-hello { font-size: 24px; }
+      .dash-new .wide { display: none; }
+      #projects-list .dash-title { white-space: normal; line-height: 1.3; }
+      #projects-screen .dash-row { gap: 12px; }
+    }
+    /* The whole row opens the project; the button inside it is what the keyboard reaches. */
+    .dash-open { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+    .dash-open::after { content: ""; position: absolute; inset: 0; }
+    .dash-open:focus-visible { outline: none; }
+    .dash-open:focus-visible::after { outline: 2px solid var(--accent); outline-offset: -3px; border-radius: 12px; }
+    .dash-ring { flex-shrink: 0; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: conic-gradient(var(--accent) calc(var(--p) * 1%), var(--border) 0); }
+    .dash-ring span { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--surface); font-size: 12px; font-weight: 600; letter-spacing: .02em; }
+    .dash-ring.empty span { color: var(--muted); }
+    #projects-list .share-menu { z-index: 1; }
+    #projects-list .share-menu[open] { z-index: 5; }
+    #projects-list .share-menu > summary { justify-content: center; width: 40px; min-height: 40px; padding: 0; font-size: 18px; border-color: transparent; }
+    #inbox .dash-row { align-items: flex-start; min-height: 0; padding: 13px 14px; }
+    #inbox .dash-dot { margin-top: 7px; }
+    #inbox .dash-dot.on { box-shadow: none; }
+    #inbox .dash-title { font-weight: 500; font-size: 14px; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+    #projects-screen .req-owner { flex-direction: column; gap: 12px; padding: 16px; border-radius: 14px; }
+    #projects-screen .req-actions { width: 100%; }
+    #projects-screen .req-actions button { flex: 1; min-height: 40px; font-size: 14px; }
     .share-people { padding: 8px 12px 10px; margin-bottom: 4px; border-bottom: 1px solid var(--border); font-size: 13px; line-height: 1.6; }
     .share-people small { color: var(--muted); }
     .project-card-old { cursor: pointer; }
@@ -443,7 +482,7 @@
   <div class="dash-section">New project or request</div>
   <div class="top-card request-card">
     <details id="request-box">
-      <summary><span><b id="req-title">Tell me what you need</b><small id="req-sub">Takes two minutes.</small></span><span class="go">Start →</span></summary>
+      <summary><span><b>Tell me what you need</b><small>Takes two minutes.</small></span><span class="go">Start →</span></summary>
       <div class="request-form">
         <div class="req-kinds" id="req-types" role="radiogroup" aria-label="New project or change" style="margin-top:0">
           <label><input type="radio" name="req-type" value="new" checked onchange="showRequestType()"><span><b>A brand new project</b><small>A website, app or integration</small></span></label>
@@ -489,16 +528,30 @@
 </div>
 
 <div id="projects-screen" style="display:none" class="dash">
-  <h1 class="dash-hello"><span id="dash-greet">Hello</span>, <span id="dash-first"></span></h1>
-  <div id="request-owner-slot"></div>
-  <div id="requests-wrap" style="display:none">
-    <div class="dash-section">Requests <span class="count" id="requests-count"></span></div>
-    <div id="requests-list"></div>
+  <div class="dash-top">
+    <div>
+      <h1 class="dash-hello"><span id="dash-greet">Hello</span>, <span id="dash-first"></span></h1>
+      <p class="dash-summary" id="dash-summary">&nbsp;</p>
+    </div>
+    <button class="dash-new" id="dash-new" aria-label="New request" aria-expanded="false" aria-controls="request-owner-slot" onclick="toggleNewRequest()">New<span class="wide"> request</span></button>
   </div>
-  <div class="dash-section" id="inbox-title">Needs your attention</div>
-  <div id="inbox" class="dash-list"><div class="empty-state" style="padding:12px 0">Loading…</div></div>
-  <div class="dash-section" id="projects-title">All projects <span class="count" id="projects-count"></span></div>
-  <div id="projects-list" class="dash-list"><div class="empty-state">Loading…</div></div>
+  <div id="request-owner-slot"></div>
+  <div class="dash-cols clear" id="dash-cols">
+    <div class="dash-side">
+      <div id="requests-wrap" style="display:none">
+        <div class="dash-section">New requests <span class="count" id="requests-count"></span></div>
+        <div id="requests-list"></div>
+      </div>
+      <div id="inbox-wrap" style="display:none">
+        <div class="dash-section" id="inbox-title">Needs your attention <span class="count" id="inbox-count"></span></div>
+        <div id="inbox" class="dash-list"></div>
+      </div>
+    </div>
+    <div class="dash-main-col">
+      <div class="dash-section" id="projects-title">Projects <span class="count" id="projects-count"></span></div>
+      <div id="projects-list" class="dash-list"><div class="empty-state">Loading…</div></div>
+    </div>
+  </div>
 </div>
 
 <div id="portal-screen">
@@ -908,18 +961,26 @@
     if (!r.ok) { el.innerHTML = '<div class="empty-state">Could not load projects. Sign out and sign in again.</div>'; return; }
     const { projects: all } = await r.json();
     // The studio's own project only carries the release checker's questions, which show under Needs your attention.
-    const projects = all.filter(p => p.id !== 'kc-site');
+    const waiting = p => (p.pending || 0) + (p.openNotes || 0);
+    // Projects with something waiting come first, then the most recently active.
+    const projects = all.filter(p => p.id !== 'kc-site')
+      .sort((a, b) => (waiting(b) > 0) - (waiting(a) > 0) || (b.lastActivity || '').localeCompare(a.lastActivity || ''));
     document.getElementById('projects-count').textContent = projects.length || '';
     const now = new Date(), h = now.getHours();
     document.getElementById('dash-greet').textContent = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
     document.getElementById('dash-first').textContent = firstName(currentUser) || 'there';
     el.innerHTML = projects.map((p) => {
       const pct = p.tasksTotal ? Math.round(p.tasksDone / p.tasksTotal * 100) : null;
-      const attention = (p.pending || 0) + (p.openNotes || 0);
-      return `<div class="dash-row" onclick="openProject('${esc(p.id)}')">
-        <div class="dash-main"><div class="dash-title" title="${esc(p.name).replace(/"/g, '&quot;')}">${esc(p.name)}</div></div>
+      const attention = waiting(p);
+      const initials = p.name.split(/\s+/).filter(w => /^[A-Za-z0-9]/.test(w) && !/^the$/i.test(w)).slice(0, 2).map(w => w[0].toUpperCase()).join('');
+      const plan = pct === null ? 'No plan yet' : pct === 100 ? 'All done' : `${p.tasksDone} of ${p.tasksTotal} done`;
+      return `<div class="dash-row">
+        <div class="dash-ring${pct ? '' : ' empty'}" style="--p:${pct || 0}" aria-hidden="true"><span>${esc(initials)}</span></div>
+        <div class="dash-main">
+          <button class="dash-open" onclick="openProject('${esc(p.id)}')"><span class="dash-title" style="display:block">${esc(p.name)}</span></button>
+          <div class="dash-sub">${plan}${p.waitingOnClient ? ' · waiting on client' : ''}</div>
+        </div>
         ${attention ? `<span class="dash-flag">${attention} new</span>` : ''}
-        ${pct === null ? '' : `<span class="dash-pct" title="${pct}% done">${pct}%</span>`}
         ${shareMenu(p.id, p.people || [])}
       </div>`;
     }).join('') || '<div class="empty-state">No projects yet.</div>';
@@ -929,22 +990,42 @@
     loadInbox();
   }
 
+  // One plain sentence on what is waiting, and the side column only when something is.
+  const dashWaiting = { requests: 0, items: 0 };
+  function showWaiting(change) {
+    Object.assign(dashWaiting, change);
+    const { requests, items } = dashWaiting;
+    const parts = [requests && `${requests} new request${requests === 1 ? '' : 's'}`, items && `${items} item${items === 1 ? '' : 's'} to review`].filter(Boolean);
+    document.getElementById('dash-summary').textContent = parts.length ? parts.join(' and ') : 'Nothing is waiting on you.';
+    document.getElementById('dash-cols').classList.toggle('clear', !parts.length);
+  }
+  function toggleNewRequest(open = !document.getElementById('request-box').open) {
+    document.getElementById('request-box').open = open;
+    const btn = document.getElementById('dash-new');
+    btn.setAttribute('aria-expanded', String(open));
+    btn.setAttribute('aria-label', open ? 'Close' : 'New request');
+    btn.innerHTML = open ? 'Close' : 'New<span class="wide"> request</span>';
+    if (open) { document.getElementById('req-thanks').style.display = 'none'; document.querySelector('input[name="req-type"]:checked').focus(); }
+  }
+
   async function loadInbox() {
     const el = document.getElementById('inbox');
     const r = await fetch('/api/projects?inbox=1');
-    if (!r.ok) { el.innerHTML = '<div class="empty-state" style="padding:12px 0">Could not load.</div>'; return; }
+    if (!r.ok) return;
     const { items } = await r.json();
     const text = i => {
       try { const d = JSON.parse(i.body); return d.text || i.body; } catch { return i.body; }
     };
     const kindLabel = i => i.urgency === 'pending' ? (i.author_name === 'Studio assistant' ? 'Assistant suggestion' : i.kind === 'idea' ? 'Approve idea' : 'Approve request')
       : i.kind === 'sitenote' ? 'Open edit' : 'New message';
-    document.getElementById('inbox-title').style.display = el.style.display = items.length ? '' : 'none';
+    document.getElementById('inbox-wrap').style.display = items.length ? '' : 'none';
+    document.getElementById('inbox-count').textContent = items.length || '';
+    showWaiting({ items: items.length });
     if (!items.length) return;
-    el.innerHTML = items.slice(0, 5).map(i => `<div class="dash-row" onclick="openProject('${esc(i.plan_id)}')" title="${esc(kindLabel(i))} from ${esc(firstName(i.author_name)).replace(/"/g, '&quot;')}">
+    el.innerHTML = items.slice(0, 5).map(i => `<div class="dash-row">
       <span class="dash-dot${i.urgency === 'pending' ? ' on' : ''}"></span>
       <div class="dash-main">
-        <div class="dash-title">${esc(String(text(i)).slice(0, 140))}</div>
+        <button class="dash-open" onclick="openProject('${esc(i.plan_id)}')"><span class="dash-title">${esc(String(text(i)).slice(0, 140))}</span></button>
         <div class="dash-sub">${esc(kindLabel(i))} · ${esc(i.project)}</div>
       </div>
     </div>`).join('') + (items.length > 5 ? `<div class="dash-sub" style="padding:10px 16px">+ ${items.length - 5} more inside the projects</div>` : '');
@@ -2040,9 +2121,6 @@
   function setUpRequestForm(projects) {
     const admin = isAdmin();
     document.getElementById(admin ? 'request-owner-slot' : 'request-home').appendChild(document.getElementById('request-area'));
-    if (admin) {
-      document.getElementById('req-title').textContent = 'New project or request';
-    }
     const select = document.getElementById('req-project');
     const picked = select.value;
     select.innerHTML = projects.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
@@ -2081,7 +2159,7 @@
       const d = await r.json().catch(() => ({}));
       if (!r.ok) { err.textContent = d.error || 'Could not send the request.'; err.style.display = 'block'; return; }
       for (const id of ['req-org', 'req-details', 'req-timeline', 'req-name', 'req-email']) document.getElementById(id).value = '';
-      document.getElementById('request-box').open = false;
+      if (isAdmin()) toggleNewRequest(false); else document.getElementById('request-box').open = false;
       thanks.textContent = change
         ? (isAdmin() ? `Added to the plan for ${d.project.name}.` : `Thanks! Your request is in the plan for ${d.project.name}, waiting for Ivan to approve it.`)
         : (isAdmin() ? 'Request created. Accept it below to start the project.' : "Thanks! Your request is in. You'll see it below, and the project appears here once it's accepted.");
@@ -2110,6 +2188,7 @@
     const { requests = [] } = r && r.ok ? await r.json() : {};
     const open = requests.filter(q => q.status === 'new');
     wrap.style.display = open.length ? '' : 'none';
+    showWaiting({ requests: open.length });
     document.getElementById('requests-count').textContent = open.length || '';
     el.innerHTML = open.map(q => `<div class="req-item req-owner">
         <div class="req-main">
