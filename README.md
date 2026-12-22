@@ -248,7 +248,8 @@ The **release checker** is an hourly Claude scheduled task. When staging has com
    don't release.
 
 The checker never force-pushes, never rewrites history, never edits code itself, and never messages clients.
-`kc-site` is the studio's own project: its code is not given to anyone, so only the owner sees it.
+`kc-site` is the studio's own project: its code is not given to anyone, so only the owner sees it. It is
+left off the All projects list; its questions still show under **Needs your attention**.
 
 **Stress test.** `tools/stress-test.mjs` runs the real portal functions against an in-memory database with
 many people at once: 60 simultaneous sign-ins, a burst of 300 messages, 150 unauthorised requests, 40 code

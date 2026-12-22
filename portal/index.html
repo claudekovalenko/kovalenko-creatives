@@ -282,31 +282,21 @@
     .dash-flag { font-size: 11px; font-weight: 600; color: var(--bg); background: var(--accent); border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
     .dash-dot { background: var(--border); }
     .dash-dot.on { background: var(--accent); box-shadow: 0 0 0 4px rgb(79 209 161 / .15); }
-    .dash-hero { position: relative; isolation: isolate; margin: 8px 0 6px; padding: 28px 0 6px; }
-    .dash-hero::before { content: ""; position: absolute; z-index: -1; inset: -60px 0 auto auto; width: min(420px, 100%); height: 320px; background: radial-gradient(closest-side, rgb(79 209 161 / .16), transparent); pointer-events: none; }
-    .dash-hello { font-size: clamp(28px, 6vw, 40px); font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; }
-    .dash-hello #dash-first { background: linear-gradient(90deg, #6ee7b7, var(--accent)); -webkit-background-clip: text; background-clip: text; color: transparent; }
-    .dash-date { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-top: 8px; letter-spacing: .02em; }
-    .dash-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 24px; }
-    .dash-stat { display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text); text-decoration: none; transition: border-color .15s, transform .15s; }
-    .dash-stat:hover { border-color: rgb(79 209 161 / .5); transform: translateY(-1px); }
-    .dash-stat b { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-    .dash-stat span { font-size: 12px; color: var(--muted); }
-    .dash-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
-    .dash-card { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 18px; min-height: 104px; padding: 16px 16px 14px 18px; border: 1px solid var(--border); border-radius: 12px; background: linear-gradient(160deg, var(--surface), var(--bg)); cursor: pointer; transition: border-color .15s, transform .15s; }
-    .dash-card:hover { border-color: rgb(79 209 161 / .45); transform: translateY(-2px); }
-    .dash-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
-    .dash-card .dash-title { font-size: 15px; font-weight: 600; white-space: normal; line-height: 1.3; }
-    .dash-people { display: flex; flex-wrap: wrap; gap: 4px 6px; }
-    .dash-person { font-size: 11px; padding: 2px 8px; border: 1px solid var(--border); border-radius: 999px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-    .dash-person.reviewer { border-style: dashed; color: var(--muted); }
-    .dash-person .role { font-family: var(--mono); font-size: 9px; text-transform: uppercase; color: var(--accent); margin-left: 4px; }
-    .dash-card-foot { display: flex; align-items: center; gap: 10px; }
-    .dash-card .dash-progress { flex: 1; width: auto; max-width: none; margin: 0; }
-    .dash-card .dash-progress i { background: var(--accent); }
-    .dash-card .dash-sub { margin: 0; font-family: var(--mono); font-size: 11px; }
-    .dash-card .share-menu > summary { padding: 3px 8px; font-size: 12px; }
-    @media (prefers-reduced-motion: reduce) { .dash-stat, .dash-card { transition: none; } .dash-stat:hover, .dash-card:hover { transform: none; } }
+    /* All projects: one line per project; people and share links are behind ⋯ */
+    .dash-hello { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; margin: 0 0 16px; }
+    #projects-screen { padding-top: 24px; }
+    #projects-screen .dash-section { margin: 20px 0 8px; }
+    #projects-screen .dash-row { min-height: 46px; padding: 6px 8px 6px 14px; gap: 10px; }
+    #projects-screen .dash-title { font-size: 14px; white-space: nowrap; }
+    #projects-screen .dash-row .dash-sub { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #projects-list .dash-pct { width: 34px; text-align: right; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    #projects-list .share-menu > summary { justify-content: center; width: 40px; min-height: 34px; padding: 0; font-size: 18px; border-color: transparent; }
+    #projects-screen .request-card { padding: 11px 14px; }
+    #projects-screen #request-area > .dash-section, #projects-screen #req-sub { display: none; }
+    #projects-screen .request-card summary b { font-size: 14px; font-weight: 500; }
+    #projects-screen .req-owner { padding: 12px 14px; }
+    .share-people { padding: 8px 12px 10px; margin-bottom: 4px; border-bottom: 1px solid var(--border); font-size: 13px; line-height: 1.6; }
+    .share-people small { color: var(--muted); }
     .project-card-old { cursor: pointer; }
     .project-card:hover { border-color: var(--accent); }
     .progress-bar { height: 6px; background: var(--bg); border-radius: 4px; margin: 14px 0 6px; overflow: hidden; }
@@ -499,15 +489,7 @@
 </div>
 
 <div id="projects-screen" style="display:none" class="dash">
-  <div class="dash-hero">
-    <div class="dash-hello"><span id="dash-greet">Hello</span>, <span id="dash-first"></span></div>
-    <div class="dash-date" id="dash-date"></div>
-    <div class="dash-stats">
-      <a href="#requests-wrap" class="dash-stat"><b id="stat-requests">0</b><span id="stat-requests-l">new requests</span></a>
-      <a href="#inbox-title" class="dash-stat"><b id="stat-review">0</b><span>to review</span></a>
-      <a href="#projects-title" class="dash-stat"><b id="stat-projects">0</b><span id="stat-projects-l">projects</span></a>
-    </div>
-  </div>
+  <h1 class="dash-hello"><span id="dash-greet">Hello</span>, <span id="dash-first"></span></h1>
   <div id="request-owner-slot"></div>
   <div id="requests-wrap" style="display:none">
     <div class="dash-section">Requests <span class="count" id="requests-count"></span></div>
@@ -516,7 +498,7 @@
   <div class="dash-section" id="inbox-title">Needs your attention</div>
   <div id="inbox" class="dash-list"><div class="empty-state" style="padding:12px 0">Loading…</div></div>
   <div class="dash-section" id="projects-title">All projects <span class="count" id="projects-count"></span></div>
-  <div id="projects-list" class="dash-grid"><div class="empty-state">Loading…</div></div>
+  <div id="projects-list" class="dash-list"><div class="empty-state">Loading…</div></div>
 </div>
 
 <div id="portal-screen">
@@ -924,30 +906,24 @@
     const el = document.getElementById('projects-list');
     const r = await fetch('/api/projects?all=1');
     if (!r.ok) { el.innerHTML = '<div class="empty-state">Could not load projects. Sign out and sign in again.</div>'; return; }
-    const { projects } = await r.json();
+    const { projects: all } = await r.json();
+    // The studio's own project only carries the release checker's questions, which show under Needs your attention.
+    const projects = all.filter(p => p.id !== 'kc-site');
     document.getElementById('projects-count').textContent = projects.length || '';
     const now = new Date(), h = now.getHours();
     document.getElementById('dash-greet').textContent = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
     document.getElementById('dash-first').textContent = firstName(currentUser) || 'there';
-    document.getElementById('dash-date').textContent = now.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
-    document.getElementById('stat-projects').textContent = projects.length;
-    document.getElementById('stat-projects-l').textContent = projects.length === 1 ? 'project' : 'projects';
     el.innerHTML = projects.map((p) => {
       const pct = p.tasksTotal ? Math.round(p.tasksDone / p.tasksTotal * 100) : null;
       const attention = (p.pending || 0) + (p.openNotes || 0);
-      return `<div class="dash-card" onclick="openProject('${esc(p.id)}')">
-        <div class="dash-card-top">
-          <div class="dash-title">${esc(p.name)}</div>
-          ${shareMenu(p.id)}
-        </div>
-        ${(p.people || []).length ? `<div class="dash-people">${p.people.map(u => `<span class="dash-person${u.role === 'reviewer' ? ' reviewer' : ''}" title="${esc(u.email).replace(/"/g, '&quot;')}">${esc(u.name)}${u.role === 'reviewer' ? '<span class="role">Reviewer</span>' : ''}</span>`).join('')}</div>` : ''}
-        <div class="dash-card-foot">
-          ${pct === null ? '<span class="dash-sub">Not started</span>' : `<div class="dash-progress" title="${pct}% done"><i style="width:${pct}%"></i></div><span class="dash-sub">${pct}%</span>`}
-          ${attention ? `<span class="dash-flag">${attention} new</span>` : ''}
-        </div>
+      return `<div class="dash-row" onclick="openProject('${esc(p.id)}')">
+        <div class="dash-main"><div class="dash-title" title="${esc(p.name).replace(/"/g, '&quot;')}">${esc(p.name)}</div></div>
+        ${attention ? `<span class="dash-flag">${attention} new</span>` : ''}
+        ${pct === null ? '' : `<span class="dash-pct" title="${pct}% done">${pct}%</span>`}
+        ${shareMenu(p.id, p.people || [])}
       </div>`;
     }).join('') || '<div class="empty-state">No projects yet.</div>';
-    window._allProjects = projects;
+    window._allProjects = all;
     setUpRequestForm(projects);
     loadRequests();
     loadInbox();
@@ -963,14 +939,13 @@
     };
     const kindLabel = i => i.urgency === 'pending' ? (i.author_name === 'Studio assistant' ? 'Assistant suggestion' : i.kind === 'idea' ? 'Approve idea' : 'Approve request')
       : i.kind === 'sitenote' ? 'Open edit' : 'New message';
-    document.getElementById('stat-review').textContent = items.length;
     document.getElementById('inbox-title').style.display = el.style.display = items.length ? '' : 'none';
     if (!items.length) return;
-    el.innerHTML = items.slice(0, 5).map(i => `<div class="dash-row" onclick="openProject('${esc(i.plan_id)}')">
+    el.innerHTML = items.slice(0, 5).map(i => `<div class="dash-row" onclick="openProject('${esc(i.plan_id)}')" title="${esc(kindLabel(i))} from ${esc(firstName(i.author_name)).replace(/"/g, '&quot;')}">
       <span class="dash-dot${i.urgency === 'pending' ? ' on' : ''}"></span>
       <div class="dash-main">
         <div class="dash-title">${esc(String(text(i)).slice(0, 140))}</div>
-        <div class="dash-sub">${esc(i.project)} · ${esc(firstName(i.author_name))} · ${esc(kindLabel(i))}</div>
+        <div class="dash-sub">${esc(kindLabel(i))} · ${esc(i.project)}</div>
       </div>
     </div>`).join('') + (items.length > 5 ? `<div class="dash-sub" style="padding:10px 16px">+ ${items.length - 5} more inside the projects</div>` : '');
   }
@@ -1966,10 +1941,12 @@
   }
 
   // ── Share menu: two levels of link ───────────────────────────────────────
-  function shareMenu(id) {
+  // With people (on All projects) the button is a small ⋯ and the menu lists who is on the project.
+  function shareMenu(id, people) {
+    const who = people && people.length ? `<div class="share-people">${people.map(u => `<div title="${esc(u.email).replace(/"/g, '&quot;')}">${esc(u.name)}${u.role === 'reviewer' ? ' <small>reviewer</small>' : ''}</div>`).join('')}</div>` : '';
     return `<details class="share-menu" onclick="event.stopPropagation()">
-      <summary>Share</summary>
-      <div class="share-pop">
+      <summary${people ? ' aria-label="People and share links"' : ''}>${people ? '⋯' : 'Share'}</summary>
+      <div class="share-pop">${who}
         <button class="share-opt" onclick="shareLink(event, '${esc(id)}', 'full')"><b>Collaborator link<span class="lvl">Full access</span></b><small>Plan, progress, comments, updates, history, meetings and website notes</small></button>
         <button class="share-opt" onclick="shareLink(event, '${esc(id)}', 'review')"><b>Reviewer link<span class="lvl">Website only</span></b><small>Just the website, notes and comments on it. No plan or progress</small></button>
       </div></details>`;
@@ -2064,8 +2041,7 @@
     const admin = isAdmin();
     document.getElementById(admin ? 'request-owner-slot' : 'request-home').appendChild(document.getElementById('request-area'));
     if (admin) {
-      document.getElementById('req-title').textContent = 'Create a request';
-      document.getElementById('req-sub').textContent = 'For a client, or for yourself.';
+      document.getElementById('req-title').textContent = 'New project or request';
     }
     const select = document.getElementById('req-project');
     const picked = select.value;
@@ -2135,8 +2111,6 @@
     const open = requests.filter(q => q.status === 'new');
     wrap.style.display = open.length ? '' : 'none';
     document.getElementById('requests-count').textContent = open.length || '';
-    document.getElementById('stat-requests').textContent = open.length;
-    document.getElementById('stat-requests-l').textContent = open.length === 1 ? 'new request' : 'new requests';
     el.innerHTML = open.map(q => `<div class="req-item req-owner">
         <div class="req-main">
           <div class="req-item-top"><b>${esc(q.org)}</b><span class="req-kind">${esc(KIND_LABELS[q.template] || '')}</span></div>
