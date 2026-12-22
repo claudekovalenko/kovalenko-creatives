@@ -776,7 +776,7 @@
     <div class="top-card" id="pin-card">
       <div class="top-card-label">Pin notes on the website</div>
       <p class="card-text">Open the site, tap <b>Leave a note</b>, then tap where the change goes.</p>
-      <a class="link-pill" id="sitenotes-open" target="_blank" rel="noopener">Open the website in note mode ↗</a>
+      <a class="link-pill" id="sitenotes-open" target="_blank" rel="noopener">Open website ↗</a>
     </div>
     <div class="top-card" id="review-chat-card">
       <div class="top-card-label">Comments on the website</div>
@@ -789,7 +789,7 @@
     <div class="top-card" id="review-links-card" style="display:none">
       <div class="top-card-label">Reviewer link <span class="top-card-sub">sees the website and notes only</span></div>
       <div id="review-links"></div>
-      <button class="btn-task-comments" id="new-review-btn" style="margin-top:8px" onclick="newReviewLink(null, this)">Make reviewer link</button>
+      <button class="btn-task-comments" id="new-review-btn" style="margin-top:8px" onclick="newReviewLink(null, this)">Make link</button>
     </div>
     </div>
     <div class="page-main">
@@ -824,7 +824,7 @@
     <div class="top-card edits-cta" id="edits-cta">
       <div class="top-card-label">Want a change on your website?</div>
       <p class="edits-cta-text"></p>
-      <a class="btn-cta" id="edits-cta-open" target="_blank" rel="noopener">Open my website to add notes ↗</a>
+      <a class="btn-cta" id="edits-cta-open" target="_blank" rel="noopener">Open website ↗</a>
       <div class="idea-compose edits-cta-compose">
         <textarea id="quick-edit-input" rows="2" placeholder="e.g. Change the footer phone number" oninput="autoGrow(this)"></textarea>
         <button class="btn-save-task" id="quick-edit-btn" onclick="addEdit('quick-edit-input', 'quick-edit-btn')">Add edit</button>
@@ -871,7 +871,7 @@
       <div class="top-card-label" id="client-card-label">Waiting on you</div>
       <div class="task-list" id="tasks-client"><div class="empty-state" style="padding:12px 0">Loading…</div></div>
       <div class="add-task-row" id="add-row-client" style="display:none">
-        <button class="btn-add-task-open" onclick="openAddTask('client')">+ Add something they need to do</button>
+        <button class="btn-add-task-open" onclick="openAddTask('client')">+ Add</button>
         <div class="add-task-form" id="add-form-client">
           <input type="text" placeholder="What do you need from them?" id="add-input-client" onkeydown="if(event.key==='Enter')saveTask('client')">
           <div class="add-task-form-row">
@@ -1590,7 +1590,7 @@
         ${isJPN() ? '<div class="plan-sub">In the original plan</div>' : ''}
         <div class="task-list" id="tasks-${s.id}"><div class="empty-state" style="padding:16px 0">Loading…</div></div>
         <div class="add-task-row" id="add-row-${s.id}">
-          <button class="btn-add-task-open" onclick="openAddTask('${s.id}')">${isAdmin() ? '+ Add item' : '+ Request an item'}</button>
+          <button class="btn-add-task-open" onclick="openAddTask('${s.id}')">${isAdmin() ? '+ Add' : '+ Request'}</button>
           <div class="add-task-form" id="add-form-${s.id}">
             ${!isAdmin() ? `<div style="font-size:12px;color:var(--muted);font-family:var(--mono);margin-bottom:8px;">Ivan will review and approve it.</div>` : ''}
             <input type="text" placeholder="${isAdmin() ? 'Describe the task or item…' : 'What would you like added?'}" id="add-input-${s.id}" onkeydown="if(event.key==='Enter')saveTask('${s.id}')">
@@ -1673,7 +1673,7 @@
     const pending = t.urgency === 'pending';
     const done = t.urgency === 'done';
     const comments = taskComments[t.id] || [];
-    const commentLabel = comments.length ? `${comments.length} note${comments.length === 1 ? '' : 's'}` : 'Add note';
+    const commentLabel = comments.length ? `${comments.length} note${comments.length === 1 ? '' : 's'}` : 'Note';
     const isOpen = openPanels.has(t.id);
     const assignBadge = data.assignee === 'client' ? '<span class="assign-badge assign-client">Client</span>'
                       : data.assignee === 'ivan'   ? '<span class="assign-badge assign-ivan">Ivan</span>'
@@ -1696,7 +1696,7 @@
         <input type="checkbox" class="task-cb" aria-label="${esc(data.text)}" ${done ? 'checked' : ''} onchange="toggleTask('${t.id}', this.checked)">
         <span class="task-label${done ? ' done-text' : ''}">${esc(data.text)}</span>
         ${done && data.date ? `<span class="task-date">${esc(data.date)}</span>` : ''}
-        <button class="btn-finish${done ? ' is-done' : ''}" onclick="toggleTask('${t.id}', ${!done})">${done ? 'Reopen' : 'Mark done'}</button>
+        <button class="btn-finish${done ? ' is-done' : ''}" onclick="toggleTask('${t.id}', ${!done})">${done ? 'Reopen' : 'Finish'}</button>
         ${stageId === 'client' ? '' : assignBadge}
         <button class="btn-task-comments${comments.length ? ' has-comments' : ''}" onclick="toggleTaskComments('${t.id}', '${currentProject.id}')">${esc(commentLabel)}</button>
         ${isAdmin() ? `<button class="btn-task-delete" onclick="deleteTask('${t.id}','${stageId}')" title="Delete item">✕</button>` : ''}
@@ -1913,8 +1913,8 @@
       ? 'Type the change you want below.'
       : hasNoteMode() ? 'Pin a note on your site, or type it here.'
       : 'Type the change and which page it’s on.';
-    ctaOpen.textContent = hasNoteMode() ? 'Open my website to add notes ↗' : 'Open my website ↗';
-    openEl.textContent = hasNoteMode() ? 'Open the website in note mode ↗' : 'Open the website ↗';
+    ctaOpen.textContent = 'Open website ↗';
+    openEl.textContent = 'Open website ↗';
     openEl.closest('.top-card').querySelector('.top-card-label').textContent = hasNoteMode() ? 'Pin notes on the website' : 'The website';
     openEl.closest('.top-card').querySelector('p').innerHTML = hasNoteMode()
       ? 'Open the site, tap <b>Leave a note</b>, then tap where the change goes.'
@@ -2152,8 +2152,8 @@
           <div class="meeting-meta">${esc(m.title)}${m.notes ? ' · ' + esc(m.notes) : ''}</div>
           ${isAdmin() ? `<div class="meeting-meta">${m.attendees && m.attendees.length ? (m.remind_at ? (m.reminded_at ? 'Reminder sent to ' : 'Reminder goes to ') + esc(m.attendees.join(', ')) + (m.reminded_at ? '' : ' on ' + esc(new Date(m.remind_at).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))) : 'No reminder') : 'No one to remind yet: add an email'}</div>` : ''}
           <div class="meeting-actions">
-            ${m.join_url ? `<a class="meeting-join" href="${esc(m.join_url)}" target="_blank" rel="noopener">Join meeting ↗</a>` : ''}
-            ${isAdmin() ? `<button class="btn-task-comments" onclick="editMeetingEmails('${esc(m.id)}', ${esc(JSON.stringify((m.attendees || []).join(', ')))})">Edit emails</button><button class="btn-task-comments" onclick="cancelMeeting('${esc(m.id)}')">Cancel meeting</button>` : ''}
+            ${m.join_url ? `<a class="meeting-join" href="${esc(m.join_url)}" target="_blank" rel="noopener">Join ↗</a>` : ''}
+            ${isAdmin() ? `<button class="btn-task-comments" onclick="editMeetingEmails('${esc(m.id)}', ${esc(JSON.stringify((m.attendees || []).join(', ')))})" aria-label="Edit reminder emails">Emails</button><button class="btn-task-comments" onclick="cancelMeeting('${esc(m.id)}')" aria-label="Cancel meeting">Cancel</button>` : ''}
           </div></div>`).join('')
         : '<div class="empty-state" style="padding:4px 0;font-size:13px">No meetings scheduled.</div>';
     } catch { el.innerHTML = '<div class="empty-state" style="padding:4px 0;font-size:13px">Could not load meetings.</div>'; }
@@ -2286,7 +2286,7 @@
   // ── Review links ─────────────────────────────────────────────────────────
   const reviewUrl = token => portalUrl(token);
   function reviewInvite(name, token, who = '') {
-    return `${hey(who)} Take a look at ${theName(name)} when you get a sec:\n${reviewUrl(token)}\n\nPut your name in, tap "Open the website in note mode," then tap anywhere on the page to leave a note.`;
+    return `${hey(who)} Take a look at ${theName(name)} when you get a sec:\n${reviewUrl(token)}\n\nPut your name in, tap "Open website," then "Leave a note," and tap where the change goes.`;
   }
   async function copyReviewInvite(name, token, btn) {
     const who = askWho();
