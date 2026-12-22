@@ -22,7 +22,7 @@ for (const g of BODY_OF_WORK) {
   if (!/^#[0-9a-f]{6}$/i.test(g.color || '')) fail(`BODY_OF_WORK "${g.label}" needs a 6-digit hex color`);
 }
 for (const p of PROJECTS) {
-  for (const field of ['title', 'comment', 'status', 'description']) {
+  for (const field of ['title', 'kind', 'status', 'description']) {
     if (!p[field]) fail(`Project "${p.title || '?'}" is missing ${field}`);
   }
   if (!Array.isArray(p.slides)) fail(`Project "${p.title}" needs a slides list (it may be empty)`);
@@ -74,7 +74,7 @@ for (const [file, text] of visibleCopy) {
     if (m) fail(`${file} contains ${what}: "${m[0]}"`);
   }
 }
-if (!/sample/i.test(html.slice(html.indexOf('class="panel"'), html.indexOf('</figure>')))) fail('The hero panel must stay labelled as a sample');
+if (!/sample/i.test(html.slice(html.indexOf('class="panel"'), html.indexOf('</figure>')))) fail('The scope panel must stay labelled as a sample');
 
 // 5. What goes online: build the live site and check that crawlers can reach only the website itself.
 execSync('sh tools/build.sh');

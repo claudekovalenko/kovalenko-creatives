@@ -16,11 +16,11 @@
     <div class="wrap">
       <a class="logo" href="#top"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#0E1116"/><defs><linearGradient id="kc-logo-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6EE7B7"/><stop offset="1" stop-color="#0E9F6E"/></linearGradient></defs><rect x="17" y="15" width="8" height="34" rx="2" fill="url(#kc-logo-g)"/><path d="M25 33 39 15H49L33 35Z" fill="url(#kc-logo-g)"/><rect x="36" y="38" width="11" height="11" rx="2" fill="#6EE7B7"/></svg>Kovalenko Creatives</a>
       <nav aria-label="Main">
-        <a href="#services">/services</a>
-        <a href="#work">/work</a>
-        <a href="#process">/process</a>
-        <a href="#company">/company</a>
-        <a class="portal-link" href="/portal">/portal</a>
+        <a href="#services">Services</a>
+        <a href="#work">Work</a>
+        <a href="#process">Process</a>
+        <a href="#company">About</a>
+        <a class="portal-link" href="/portal"><span class="wide">Client </span>portal</a>
         <a class="cta" href="#contact">Start a project</a>
       </nav>
     </div>
@@ -28,17 +28,64 @@
 
   <main id="top">
     <section class="hero">
-      <div class="wrap">
-        <div class="hero-grid">
-          <div>
-            <span class="status">Software studio · data analysis + development</span>
-            <h1>Software built <em>with care.</em></h1>
-            <p class="lede">Kovalenko Creatives is a software studio that builds websites, apps and integrations with a background in data analysis and software development. We build around your numbers, not guesses.</p>
-            <div class="actions">
-              <a class="btn" href="#contact">Start a project</a>
-              <a class="btn ghost" href="#work">See our work</a>
-            </div>
+      <div class="wrap hero-grid">
+        <div>
+          <h1>Software built <em>with care.</em></h1>
+          <p class="lede">Websites, apps and integrations, built around your numbers instead of guesses.</p>
+          <div class="actions">
+            <a class="btn" href="#contact">Start a project</a>
+            <a class="btn ghost" href="#work">See our work</a>
           </div>
+          <p class="proof"><span><b id="total-projects">68</b> projects built</span><span><b>6 years</b> in data and development</span></p>
+        </div>
+        <div class="hero-shots" aria-hidden="true">
+          <img src="images/redeemer-1.webp" alt="" width="540" height="780">
+          <img src="images/nnweb-1.webp" alt="" width="540" height="780">
+          <img src="images/koinequest-1.webp" alt="" width="540" height="780">
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="services">
+      <div class="wrap">
+        <div class="sec-head">
+          <div><h2>What we build</h2></div>
+          <p>A few projects at a time, each with a clear scope agreed up front.</p>
+        </div>
+        <div class="services">
+          <article class="svc big"><div><h3>Websites</h3><p>Fast, mobile-first and easy to update.</p><ul><li>Clear pages about what you do</li><li>A next step on every page</li><li>Forms that reach you right away</li></ul></div><img src="images/redeemer-2.webp" alt="" width="540" height="780" loading="lazy"></article>
+          <article class="svc big"><div><h3>Apps</h3><p>Tools your customers or team use every day.</p><ul><li>Add to the home screen</li><li>Accounts and sync as needed</li><li>Offline where it helps</li></ul></div><img src="images/nn-1.webp" alt="" width="540" height="780" loading="lazy"></article>
+          <article class="svc"><h3>Maintenance</h3><p>An optional monthly retainer: hosting and uptime checks, security updates and small fixes.</p></article>
+          <article class="svc"><h3>Upgrades</h3><p>New pages, features or integrations when you want them. Each one is quoted on its own.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="work">
+      <div class="wrap">
+        <div class="sec-head">
+          <div><h2>Selected work</h2></div>
+          <p>Custom builds in private use. Most aren't public yet. Tap a circle to flip through the screens.</p>
+        </div>
+        <div class="stories" id="stories" role="group" aria-label="Project stories"></div>
+        <div class="work" id="work-grid"></div>
+        <noscript><p class="noscript">No Place Left SoCal (ministry network app, in development) · Redeemer Church (church website) · Neighbors &amp; Nations (church website) · Koine Quest (3D learning game, in development) · N&amp;N Reading Plan (church app) · Time Cup (time planning) · Next Steps (creator platform, in development)</p></noscript>
+      </div>
+    </section>
+
+    <section class="section" id="process">
+      <div class="wrap">
+        <div class="sec-head">
+          <div><h2>How a project runs</h2></div>
+          <p>A clear scope agreed before any code is written.</p>
+        </div>
+        <div class="process-grid">
+        <div class="process">
+          <div class="step"><h3>Your email</h3><p>Tell us what you need built, who it's for and your timeline.</p></div>
+          <div class="step"><h3>Approach and scope</h3><p>You get a reply with how we'd approach it and what's included.</p></div>
+          <div class="step"><h3>Build</h3><p>Your site or app is built and checked with you before launch.</p></div>
+          <div class="step"><h3>Handover</h3><p>It goes live, and you get a simple guide to running and updating it. Security basics are set up for you.</p></div>
+        </div>
           <figure class="panel" aria-label="Example project scope for a small business website">
             <div class="panel-bar"><i></i><i></i><i></i><span>project.scope</span></div>
 <pre><span class="c"># sample: website for a local bakery</span>
@@ -51,73 +98,22 @@
             <figcaption class="panel-note">Sample scope. Every build starts with one like it.</figcaption>
           </figure>
         </div>
-        <div class="stats">
-          <div><b id="total-projects">68</b><span>projects built</span></div>
-          <div><b>6 yrs</b><span>data + development</span></div>
-          <div><b>Mobile-first</b><span>design approach</span></div>
-          <div><b>Guide</b><span>included with every build</span></div>
-        </div>
-      </div>
-    </section>
-
-    <div class="ticker" role="note" aria-label="What the studio works with"><div class="ticker-track"><span>websites</span><span>apps</span><span>integrations</span><span>installable web apps</span><span>dashboards</span><span>offline support</span><span>PostgreSQL</span><span>Cloudflare</span><span>Supabase</span><span>React</span><span>Python + SQL</span><span>Playwright testing</span><span aria-hidden="true">websites</span><span aria-hidden="true">apps</span><span aria-hidden="true">integrations</span><span aria-hidden="true">installable web apps</span><span aria-hidden="true">dashboards</span><span aria-hidden="true">offline support</span><span aria-hidden="true">PostgreSQL</span><span aria-hidden="true">Cloudflare</span><span aria-hidden="true">Supabase</span><span aria-hidden="true">React</span><span aria-hidden="true">Python + SQL</span><span aria-hidden="true">Playwright testing</span></div></div>
-
-    <section class="section" id="services">
-      <div class="wrap">
-        <div class="sec-head">
-          <div><span class="path">/services</span><h2>What we build</h2></div>
-          <p>A limited number of projects at a time, each with a clear scope agreed up front.</p>
-        </div>
-        <div class="services">
-          <article class="svc"><span class="mono">web</span><h3>Websites</h3><p>Fast, mobile-first and easy to update.</p><ul><li>Clear pages about what you do</li><li>A next step on every page</li><li>Forms that reach you right away</li></ul></article>
-          <article class="svc"><span class="mono">apps</span><h3>Apps</h3><p>Tools your customers or team use every day.</p><ul><li>Add to the home screen</li><li>Accounts and sync as needed</li><li>Offline where it helps</li></ul></article>
-          <article class="svc"><span class="mono">monthly</span><h3>Maintenance</h3><p>Optional retainer to keep things running.</p><ul><li>Hosting and uptime checks</li><li>Security updates</li><li>Small fixes</li></ul></article>
-          <article class="svc"><span class="mono">on request</span><h3>Upgrades</h3><p>New pages, features or integrations any time.</p><ul><li>Each request quoted on its own</li><li>No ongoing commitment</li></ul></article>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="work">
-      <div class="wrap">
-        <div class="sec-head">
-          <div><span class="path">/work</span><h2>Selected work</h2></div>
-          <p>Custom builds in private use. Most aren't public yet, and more are in progress. Tap a circle to flip through the screens.</p>
-        </div>
-        <div class="stories" id="stories" role="group" aria-label="Project stories"></div>
-        <div class="work" id="work-grid"></div>
-        <noscript><p class="noscript">No Place Left SoCal (ministry network app, in development) · Redeemer Church (church website) · Neighbors &amp; Nations (church website) · Koine Quest (3D learning game, in development) · N&amp;N Reading Plan (church app) · Time Cup (time planning) · Next Steps (creator platform, in development)</p></noscript>
-      </div>
-    </section>
-
-    <section class="section" id="process">
-      <div class="wrap">
-        <div class="sec-head">
-          <div><span class="path">/process</span><h2>How a project runs</h2></div>
-          <p>A clear scope agreed before any code is written.</p>
-        </div>
-        <div class="process">
-          <div class="step"><h3>Your email</h3><p>Tell us what you need built, who it's for and your timeline.</p></div>
-          <div class="step"><h3>Approach and scope</h3><p>You get a reply with how we'd approach it and what's included.</p></div>
-          <div class="step"><h3>Build</h3><p>Your site or app is built and checked with you before launch.</p></div>
-          <div class="step"><h3>Handover</h3><p>It goes live, and you get a simple guide to running and updating it. Security basics are set up for you.</p></div>
-        </div>
       </div>
     </section>
 
     <section class="section" id="company">
       <div class="wrap company">
         <div>
-          <span class="path">/company</span>
           <h2>A studio built on data.</h2>
-          <p>Kovalenko Creatives is a software studio rooted in a background of data analysis and software development. Every build starts with the business result, not just the code: clear goals, tracking that shows what's working, and clean data underneath.</p>
+          <p>Our background is data analysis and software development, so every build starts with the business result: clear goals, tracking that shows what's working, and clean data underneath.</p>
           <p>Builds use the most capable AI models available, including Claude, to speed up design, code and testing. Every decision and every change is reviewed by hand.</p>
         </div>
         <dl class="toolkit">
-          <div><dt>front end</dt><dd>HTML and CSS, JavaScript, TypeScript, React, Vite</dd></div>
-          <div><dt>apps</dt><dd>Installable web apps (PWA), offline support, notifications, speech</dd></div>
-          <div><dt>back end</dt><dd>Node.js, PostgreSQL, Supabase, Cloudflare Workers, REST APIs</dd></div>
-          <div><dt>data</dt><dd>Python, SQL, R, Excel and VBA, scheduled jobs</dd></div>
-          <div><dt>quality</dt><dd>Git and GitHub, GitHub Actions, Playwright testing</dd></div>
+          <div><dt>Front end</dt><dd>HTML and CSS, JavaScript, TypeScript, React, Vite</dd></div>
+          <div><dt>Apps</dt><dd>Installable web apps (PWA), offline support, notifications, speech</dd></div>
+          <div><dt>Back end</dt><dd>Node.js, PostgreSQL, Supabase, Cloudflare Workers, REST APIs</dd></div>
+          <div><dt>Data</dt><dd>Python, SQL, R, Excel and VBA, scheduled jobs</dd></div>
+          <div><dt>Quality</dt><dd>Git and GitHub, GitHub Actions, Playwright testing</dd></div>
         </dl>
       </div>
     </section>
@@ -125,13 +121,11 @@
   <section class="contact" id="contact">
     <div class="wrap contact-grid">
       <div>
-        <span class="path">/contact</span>
         <h2>Tell us about your project.</h2>
-        <p>Fill in the form with what you need built, who it's for and your timeline. You'll get a reply with how we'd approach it.</p>
+        <p>Say what you need built, who it's for and your timeline. You'll get a reply with how we'd approach it.</p>
         <p>Already have a project with us? <a href="/portal">Send a request in the portal</a>.</p>
       </div>
       <form class="contact-card inquiry" id="inquiry" novalidate>
-        <span class="mono">project.inquiry</span>
         <div class="field-row">
           <label><span>Your name</span><input name="name" autocomplete="name" maxlength="120" required></label>
           <label><span>Email</span><input name="email" type="email" autocomplete="email" maxlength="254" required></label>
@@ -165,7 +159,7 @@
     </div>
   </section>
   </main>
-  <footer class="site-footer"><div class="wrap"><span>© <span id="year">2026</span> Kovalenko Creatives</span><span>A software studio · data analysis + development · <a href="/portal">Client portal</a></span></div></footer>
+  <footer class="site-footer"><div class="wrap"><span>© <span id="year">2026</span> Kovalenko Creatives</span><span><a href="/portal">Client portal</a></span></div></footer>
 
   <script src="projects.js"></script>
   <script src="app.js"></script>

@@ -1,6 +1,6 @@
 # Kovalenko Creatives
 
-The website for Kovalenko Creatives, a software studio that builds websites, apps and integrations for businesses. It uses the "Studio" design: a light grid, monospace labels (`/services`, `/work`, `/process`, `/company`, `/contact`), one green accent and dark code-style panels. It shows what the studio builds (with optional maintenance and upgrades), selected work with real app screenshots, how a project runs, the company background and toolkit, and how to get in touch.
+The website for Kovalenko Creatives, a software studio that builds websites, apps and integrations for businesses. It uses the "Studio" design: a light, roomy layout with real project screenshots at the top, one green accent, and a dark code-style panel for the sample scope. It shows what the studio builds (with optional maintenance and upgrades), selected work with real app screenshots, how a project runs, the company background and toolkit, and how to get in touch.
 
 It is a plain static site. There is no build step, no framework, no server and no third-party scripts.
 
@@ -8,7 +8,7 @@ It is a plain static site. There is no build step, no framework, no server and n
 
 | File | What it holds |
 |---|---|
-| `index.html` | Page structure and all fixed copy: hero with sample scope panel, services, work, process, company and toolkit, contact |
+| `index.html` | Page structure and all fixed copy: hero with project screenshots, services, work, process with the sample scope panel, company and toolkit, contact |
 | `styles.css` | All styling for the Studio design. Colours and fonts are tokens at the top, with light and dark versions |
 | `projects.js` | The data the page renders: project totals (`BODY_OF_WORK`) and the project cards (`PROJECTS`) |
 | `app.js` | Renders the project cards and their screenshot carousels, the project total and the copy-email button |
@@ -41,12 +41,11 @@ Opening `index.html` straight from disk also works.
 
 **Change the project total.** Edit `BODY_OF_WORK` at the top of `projects.js`. The "projects built" number in the hero adds it up. Only the total is shown, never project names.
 
-**Add, remove or reorder a project.** Edit the `PROJECTS` list in `projects.js`. Each entry has:
+**Add, remove or reorder a project.** Edit the `PROJECTS` list in `projects.js`. The first entry is the large featured one; with seven entries the rest fill an even grid. Each entry has:
 
 - `title`, `description`
-- `comment`: the small `// label` on the card's dark top, such as `// church app`
-- `status`: the badge, such as `Custom · private` or `In development`
-- `tags`: short labels shown at the bottom of the card
+- `kind`: what it is, shown above the title, such as `Church app`
+- `status`: shown after the kind, such as `Custom · private` or `In development`
 - `slides`: screenshot paths (`'images/app-1.webp'`) that visitors swipe through. Leave it empty (`[]`) to show the title on the dark top instead
 - `url` (optional): adds an "Open app" button
 
@@ -72,7 +71,7 @@ On a machine that already has Chromium, point the tests at it with `CHROMIUM_PAT
 - Every file the page loads exists and every in-page link has a target
 - No private claude.ai links, no email except the studio's, no phone numbers
 - No risky claims in the page or assistant: guarantees, funnel or lead-gen service offers, promises about every device, promised lead numbers or turnaround times, "best" claims, or saying private apps are available
-- The hero panel stays labelled as a sample
+- The scope panel stays labelled as a sample
 - The live build (`tools/build.sh`) publishes only website files, with developer comments stripped and no links to anything outside the site, so search engines and AI crawlers read only the page itself
 
 **Browser tests** (`tools/browser-test.mjs`), at small phone, phone, tablet, desktop and dark mode:

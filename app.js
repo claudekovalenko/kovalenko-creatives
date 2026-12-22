@@ -57,16 +57,15 @@
 
   function card(p) {
     const hasShots = p.slides?.length > 0;
-    const top = el('div', { class: hasShots ? 'proj-top has-shots' : 'proj-top' }, [el('span', { class: 'c', text: p.comment || '' })]);
+    const top = el('div', { class: hasShots ? 'proj-top has-shots' : 'proj-top' });
     if (hasShots) shots(p, top);
     else top.append(el('span', { class: 'big', text: p.title }));
 
     const body = el('div', { class: 'proj-body' }, [
-      el('span', { class: 'mono', text: p.status || '' }),
+      el('div', { class: 'kind', text: p.kind }, p.status ? [el('span', { text: ` · ${p.status}` })] : []),
       el('h3', { text: p.title }),
       el('p', { text: p.description }),
     ]);
-    if (p.tags?.length) body.append(el('div', { class: 'tags' }, p.tags.map(t => el('span', { text: t }))));
     if (p.url) body.append(el('a', { class: 'btn ghost', href: p.url, target: '_blank', rel: 'noopener', text: 'Open app' }));
 
     return el('article', { class: 'proj' }, [top, body]);

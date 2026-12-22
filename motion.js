@@ -9,8 +9,8 @@
 
   var groups = [
     ['.hero-grid > div:first-child > *', 0.08],
+    ['.hero-shots', 0.15],
     ['.panel', 0],
-    ['.stats > div', 0.07],
     ['.sec-head', 0],
     ['.svc', 0.08],
     ['.step', 0.12],
