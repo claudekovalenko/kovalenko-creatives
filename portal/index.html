@@ -427,6 +427,188 @@
       .add-task-form-row { flex-direction: column; align-items: stretch; }
       .add-task-form-actions { margin-left: 0; }
     }
+
+    /* Everything past the dashboard: one heading style, one accent, lists with dividers. */
+    :root { color-scheme: dark; }
+    @media (max-width: 600px) {
+      .header { padding: 12px 16px; gap: 10px; }
+      .header-right { gap: 6px; }
+      .header a.brand { gap: 8px; font-size: 14px; }
+      .header .btn-sm { padding: 5px 9px; }
+      .header-right:has(#all-projects-btn:not([style*="none"]), #my-projects-btn:not([style*="none"])) .who { display: none; }
+    }
+    .header a.brand, .btn-sm { white-space: nowrap; }
+    .btn-sm { min-height: 34px; border-radius: 8px; }
+
+    #portal-screen { max-width: 1080px; padding: 36px 24px 64px; }
+    #portal-screen .project-header { margin-bottom: 20px; }
+    .project-label { font-family: inherit; font-size: 13px; letter-spacing: 0; text-transform: none; }
+    .project-label:empty { display: none; }
+    .project-title { font-size: clamp(24px, 4vw, 34px); letter-spacing: -0.03em; line-height: 1.15; }
+    .project-progress { display: flex; align-items: center; gap: 12px; margin-top: 12px; font-size: 14px; color: var(--muted); }
+    .progress-track { width: min(220px, 45vw); height: 6px; border-radius: 6px; background: var(--border); overflow: hidden; }
+    .progress-track i { display: block; height: 100%; border-radius: 6px; background: var(--accent); }
+
+    .tabs { gap: 26px; margin-bottom: 28px; }
+    .tab { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0; font-size: 14px; font-weight: 500; }
+    .tab:hover { color: var(--text); }
+    .tab.active { color: var(--text); }
+    .unread-dot { position: static; min-width: 18px; height: 18px; background: var(--accent); color: #0b0f14; font-size: 11px; }
+    #tab-comments, #tab-updates, #tab-history { max-width: 720px; }
+
+    .page-cols { display: grid; grid-template-columns: minmax(0, 1fr); }
+    /* On phones both columns merge into one, most useful first. */
+    @media (max-width: 959px) {
+      .page-side, .page-main { display: contents; }
+      .page-main > *, .page-side > * { order: 6; min-width: 0; }
+      .plan-logo { order: 0; }
+      #edits-cta, #pin-card { order: 1; }
+      #client-card, #add-edit-card { order: 2; }
+      #meetings-card, #sitenotes-list { order: 3; }
+      #stages-container { order: 4; }
+      #sitenotes-list { margin-bottom: 24px; }
+      .plan-extra { order: 5; }
+    }
+    @media (min-width: 960px) {
+      .page-cols { grid-template-columns: minmax(0, 1fr) 340px; gap: 40px; align-items: start; }
+      .page-main { grid-column: 1; grid-row: 1; min-width: 0; }
+      .page-side { grid-column: 2; grid-row: 1; min-width: 0; }
+    }
+
+    .top-card, .top-card.highlight, .top-card.waiting, .top-card.ideas, .update-item { border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 16px; }
+    .top-card.edits-cta { border-color: rgb(79 209 161 / .4); }
+    .top-card-label, .top-card.waiting .top-card-label, .top-card.ideas .top-card-label { margin-bottom: 10px; font-family: inherit; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; text-transform: none; color: var(--text); }
+    .top-card-sub { margin-left: 4px; font-size: 13px; font-weight: 400; }
+    .card-text, .edits-cta-text { margin: 0 0 12px; font-size: 14px; line-height: 1.5; color: var(--muted); }
+    .card-text b { color: var(--text); font-weight: 600; }
+    #member-screen .dash-section { margin: 32px 0 10px; font-family: inherit; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; text-transform: none; color: var(--text); }
+    .member-hello { margin-bottom: 22px; }
+    #member-screen .dash-list { border-radius: 14px; }
+    .member-project { min-height: 64px; padding: 10px 16px 10px 14px; gap: 14px; }
+    .member-project:hover { background: rgb(255 255 255 / .025); }
+    .member-project > span:nth-child(2) { min-width: 0; }
+    .request-card { padding: 16px 18px; }
+    .request-card .btn-save-task { min-height: 44px; font-size: 14px; }
+
+    /* Boxes you type in, with their button underneath in the narrow column. */
+    .idea-compose { align-items: stretch; margin-top: 12px; }
+    .top-card-label + .idea-compose { margin-top: 0; }
+    .idea-compose textarea, .link-add input, #member-code { min-height: 44px; padding: 10px 12px; border-radius: 10px; font-size: 14px; line-height: 1.45; }
+    .idea-compose textarea { min-width: 0; }
+    .idea-compose textarea:focus { border-color: var(--accent); }
+    .idea-compose .btn-save-task { align-self: flex-end; }
+    .btn-save-task, .btn-cancel-task { min-height: 40px; padding: 0 16px; border-radius: 10px; font-size: 13px; font-weight: 600; }
+    #tab-plan .btn-save-task, #tab-sitenotes .btn-save-task { background: rgb(79 209 161 / .14); color: var(--accent); }
+    #tab-plan .btn-save-task:hover, #tab-sitenotes .btn-save-task:hover { background: var(--accent); color: #0b0f14; }
+    .page-side .idea-compose { flex-direction: column; }
+    .page-side .idea-compose .btn-save-task { align-self: stretch; }
+    .btn-cta { justify-content: center; border-radius: 10px; }
+    .page-side .btn-cta { width: 100%; }
+    .edits-cta-count { min-height: 32px; margin-top: 6px; }
+    .page-side .link-add input { flex-basis: 100%; }
+    .page-side .link-add .btn-save-task { flex: 1; }
+    .link-pill { max-width: 100%; padding: 8px 14px; overflow-wrap: anywhere; }
+    .page-side .link-pill { margin: 0 6px 8px 0; }
+
+    .btn-task-comments, .btn-finish, .btn-finish.is-done, .btn-approve, .btn-reject, .btn-copy-claude { min-height: 32px; padding: 0 11px; border: 1px solid var(--border); border-radius: 8px; background: none; color: var(--muted); font-family: inherit; font-size: 12.5px; font-weight: 500; letter-spacing: 0; }
+    a.btn-task-comments { display: inline-flex; align-items: center; }
+    .btn-finish:hover, .btn-task-comments:hover, .btn-copy-claude:hover { border-color: var(--muted); background: none; color: var(--text); }
+    .btn-task-comments.has-comments { border-color: var(--border); color: var(--accent); }
+    .btn-approve { border-color: transparent; background: var(--accent); color: #0b0f14; }
+    .btn-reject:hover { border-color: var(--danger); background: none; color: var(--danger); }
+    .btn-task-delete, .tc-del, .chat-del, .chat-edit { min-width: 28px; min-height: 28px; font-size: 12px; opacity: .7; }
+
+    .assign-badge, .pending-badge, .tag-badge, .req-status { border: 0; padding: 3px 9px; font-family: inherit; font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+    .assign-badge { background: rgb(255 255 255 / .06); color: var(--muted); }
+    .pending-badge, .req-status.new { background: rgb(245 158 11 / .13); color: #f5b041; }
+    .req-status.accepted { background: rgb(79 209 161 / .13); }
+    .tag-badge { text-transform: capitalize; }
+
+    .task-list { border: 1px solid var(--border); border-radius: 14px; background: var(--surface); overflow: hidden; }
+    .task-row, .task-row.pending { margin: 0; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: none; }
+    .task-list > .task-row:last-child, .done-group .task-row:last-child { border-bottom: 0; }
+    .task-row.done { opacity: 1; }
+    .task-top { min-height: 56px; padding: 11px 14px; gap: 8px; }
+    .task-label { padding-left: 4px; font-size: 15px; }
+    .task-row.pending .task-label, .task-label.done-text { color: var(--muted); }
+    .task-label.done-text { text-decoration: none; }
+    .task-cb { width: 20px; height: 20px; }
+    .task-date, .tc-time, .chat-time, .chat-sender { font-family: inherit; font-size: 12px; letter-spacing: 0; }
+    .done-group > summary { min-height: 48px; padding: 14px; font-size: 14px; color: var(--muted); cursor: pointer; }
+    .done-group > summary:hover { color: var(--text); }
+    .done-group[open] > summary { border-bottom: 1px solid var(--border); }
+    .btn-add-task-open { min-height: 44px; border-radius: 12px; font-family: inherit; font-size: 14px; }
+    .add-task-form { border-radius: 14px; }
+    .waiting .task-list { border: 0; border-radius: 0; background: none; }
+    .waiting .task-top, .waiting .done-group > summary { padding-left: 0; padding-right: 0; }
+    .waiting .top-card-label { margin-bottom: 4px; }
+    @media (max-width: 600px) {
+      #portal-screen { padding: 24px 16px 48px; }
+      .tabs { justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+      .tab { padding: 0; font-size: 13px; }
+      .task-top { row-gap: 8px; }
+      .task-top .task-label { flex-basis: calc(100% - 40px); }
+      .task-cb + .task-label + * { margin-left: 32px; }
+      .task-top .task-date { flex-basis: calc(100% - 32px); }
+      .task-top .task-date + * { margin-left: 32px; }
+    }
+
+    .plan-stage { margin-bottom: 32px; }
+    .plan-stage-header-block { align-items: center; gap: 12px; margin-bottom: 12px; }
+    .plan-stage-number { display: grid; place-items: center; min-width: 0; width: 34px; height: 34px; border-radius: 50%; background: rgb(79 209 161 / .14); font-size: 15px; font-weight: 600; opacity: 1; }
+    .plan-stage-info { padding-top: 0; }
+    .plan-stage-title { margin: 0; letter-spacing: -0.01em; }
+    .plan-stage-meta, .plan-sub, .history-day, .update-week { font-family: inherit; font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--muted); }
+    .plan-extra > .plan-sub { margin: 0 0 10px; font-size: 18px; font-weight: 600; color: var(--text); }
+    .plan-extra { margin-bottom: 32px; }
+    .plan-section-label { margin: 0; padding: 12px 14px; font-family: inherit; font-size: 13px; letter-spacing: 0; text-transform: none; }
+    .plan-section-label.extra { border-color: var(--border); background: rgb(255 255 255 / .02); color: var(--muted); }
+    .stage-scope { margin-bottom: 14px; font-size: 14px; }
+    .stage-scope > summary { min-height: 32px; color: var(--accent); cursor: pointer; }
+    .stage-accepted { margin: 8px 0 0; line-height: 1.55; color: var(--muted); }
+    .stage-accepted b { color: var(--text); font-weight: 600; }
+    .plan-timeline th { font-family: inherit; font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+    .version-history summary { font-family: inherit; font-size: 13px; }
+    .idea-row { padding: 12px 0; }
+    .idea-row:first-child { padding-top: 0; }
+
+    #sitenotes-list > .task-row { margin-bottom: 8px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+    #sitenotes-list > .task-row.done { background: none; }
+    #sitenotes-list > .task-row.done .tc-body { color: var(--muted); }
+    #sitenotes-list .tc-del { margin-left: 0; }
+    .tc-body { font-size: 14px; }
+    .top-card .empty-state { text-align: left; }
+    #stages-container { margin-top: 12px; }
+    @media (min-width: 960px) { #stages-container { margin-top: 32px; } }
+
+    .chat-feed { gap: 16px; }
+    .chat-bubble { max-width: 80%; border-radius: 16px; font-size: 15px; }
+    .chat-row.mine .chat-bubble { background: rgb(79 209 161 / .16); color: var(--text); }
+    .compose { border-radius: 14px; }
+    .compose textarea, .btn-post { border-radius: 10px; }
+    .compose-tags-label, .tag-pill { font-family: inherit; font-size: 12.5px; letter-spacing: 0; }
+    .tag-pill { min-height: 30px; padding: 0 12px; }
+
+    .update-week { margin-bottom: 8px; }
+    .update-items li { font-size: 15px; }
+    #highlights-list li { font-size: 14px; }
+    .history-summary { display: none; }
+    .history-day { margin: 22px 0 8px; font-weight: 500; }
+    #history-list > .history-day:first-child { margin-top: 0; }
+    .history-item { margin-left: 3px; padding: 7px 0; font-size: 15px; }
+    .history-item b { font-weight: 600; }
+    .history-item.h-update .history-dot { background: var(--text); }
+
+    .login-box { padding: 36px 32px; border-radius: 18px; }
+    .login-box h1 { margin-bottom: 8px; font-size: 26px; letter-spacing: -0.03em; }
+    .login-box p { margin-bottom: 24px; }
+    .field label { font-family: inherit; font-size: 13px; letter-spacing: 0; }
+    .field input { min-height: 46px; border-radius: 10px; font-size: 16px; }
+    .login-box .btn-google, .login-box .btn-primary { min-height: 48px; border-radius: 10px; font-size: 15px; font-weight: 600; }
+    @media (max-width: 600px) {
+      .login-box { padding: 28px 22px; }
+      .field input, .idea-compose textarea, .compose textarea, #member-code, .req-field input, .req-field textarea, .req-field select, .add-task-form input[type=text], .task-compose input, .link-add input, .meeting-grid input, .meeting-grid textarea { font-size: 16px; }
+    }
   </style>
 </head>
 <body>
@@ -443,7 +625,7 @@
 
 <div id="login-screen">
   <div class="login-box">
-    <h1>Client Portal</h1>
+    <h1>Client portal</h1>
     <div id="google-signin" style="display:none">
       <p>Sign in with Google. The first time, enter the code Ivan sent you.</p>
       <a class="btn-google" href="/api/auth/google">
@@ -455,27 +637,24 @@
     </div>
     <p id="classic-intro">Enter your name and project code.</p>
     <div class="field">
-      <label>YOUR NAME</label>
+      <label for="input-name">Your name</label>
       <input id="input-name" type="text" placeholder="Your name" autocomplete="off" oninput="document.getElementById('pw-field').style.display = this.value.trim().toLowerCase() === 'ivan' ? 'block' : 'none'">
     </div>
     <div class="field" id="pw-field" style="display:none">
-      <label>ADMIN PASSWORD</label>
+      <label for="input-password">Admin password</label>
       <input id="input-password" type="password" autocomplete="current-password">
     </div>
     <div class="field">
-      <label>PROJECT CODE</label>
+      <label for="input-code">Project code</label>
       <input id="input-code" type="text" placeholder="Project code" autocomplete="off" style="font-family:var(--mono);letter-spacing:.05em">
     </div>
-    <button class="btn-primary" onclick="signIn()">Access My Project</button>
+    <button class="btn-primary" onclick="signIn()">Open my project</button>
     <div class="error-msg" id="login-error">That code doesn't match a project. Double-check with Ivan.</div>
   </div>
 </div>
 
 <div id="member-screen" style="display:none" class="dash">
-  <div class="project-header">
-    <div class="project-label">Welcome</div>
-    <div class="project-title">Your projects</div>
-  </div>
+  <h1 class="dash-hello member-hello" id="member-hello">Your projects</h1>
   <div id="member-projects" class="dash-list"></div>
   <div id="request-home">
   <div id="request-area">
@@ -518,7 +697,7 @@
 
   <div class="dash-section">Have a project code?</div>
   <div class="top-card">
-    <p style="font-size:14px;line-height:1.6;margin:0 0 10px">Enter the code Ivan sent you. You only need to do this once.</p>
+    <p class="card-text">Enter the code Ivan sent you. You only need to do this once.</p>
     <div class="idea-compose" style="margin-top:0">
       <input id="member-code" type="text" placeholder="Project code" autocomplete="off" style="flex:1;font-family:var(--mono);letter-spacing:.05em" onkeydown="if(event.key==='Enter')addMemberProject()">
       <button class="btn-save-task" id="member-code-btn" onclick="addMemberProject()">Add project</button>
@@ -556,8 +735,9 @@
 
 <div id="portal-screen">
   <div class="project-header">
-    <div class="project-label" id="project-label">Your Project</div>
-    <div class="project-title-row"><div class="project-title" id="project-name"></div><span id="project-share"></span></div>
+    <div class="project-label" id="project-label"></div>
+    <div class="project-title-row"><h1 class="project-title" id="project-name"></h1><span id="project-share"></span></div>
+    <div class="project-progress" id="project-progress" style="display:none"><span class="progress-track"><i></i></span><span id="project-progress-text"></span></div>
   </div>
 
   <div class="tabs" id="tabs">
@@ -577,7 +757,7 @@
         <button class="btn-post" id="post-btn" onclick="postComment()">Send</button>
       </div>
       <div class="compose-tags">
-        <span class="compose-tags-label">TAG</span>
+        <span class="compose-tags-label">Tag</span>
         <button class="tag-pill" data-tag="question" onclick="toggleTag('question')">Question</button>
         <button class="tag-pill" data-tag="feedback" onclick="toggleTag('feedback')">Feedback</button>
         <button class="tag-pill" data-tag="urgent"   onclick="toggleTag('urgent')">Urgent</button>
@@ -591,17 +771,12 @@
 
   <!-- Site notes -->
   <div id="tab-sitenotes" class="tab-panel">
-    <div class="top-card">
+    <div class="page-cols">
+    <div class="page-side">
+    <div class="top-card" id="pin-card">
       <div class="top-card-label">Pin notes on the website</div>
-      <p style="font-size:14px;line-height:1.6;margin-bottom:10px">Open the site, tap <b>Leave a note</b>, then tap where the change goes.</p>
+      <p class="card-text">Open the site, tap <b>Leave a note</b>, then tap where the change goes.</p>
       <a class="link-pill" id="sitenotes-open" target="_blank" rel="noopener">Open the website in note mode ↗</a>
-    </div>
-    <div class="top-card">
-      <div class="top-card-label">Add an edit</div>
-      <div class="idea-compose">
-        <textarea id="edit-input" rows="2" placeholder="e.g. Bigger button on the home page" oninput="autoGrow(this)"></textarea>
-        <button class="btn-save-task" id="edit-btn" onclick="addEdit()">Add edit</button>
-      </div>
     </div>
     <div class="top-card" id="review-chat-card">
       <div class="top-card-label">Comments on the website</div>
@@ -616,7 +791,18 @@
       <div id="review-links"></div>
       <button class="btn-task-comments" id="new-review-btn" style="margin-top:8px" onclick="newReviewLink(null, this)">Make reviewer link</button>
     </div>
+    </div>
+    <div class="page-main">
+    <div class="top-card" id="add-edit-card">
+      <div class="top-card-label">Add an edit</div>
+      <div class="idea-compose">
+        <textarea id="edit-input" rows="2" placeholder="e.g. Bigger button on the home page" oninput="autoGrow(this)"></textarea>
+        <button class="btn-save-task" id="edit-btn" onclick="addEdit()">Add edit</button>
+      </div>
+    </div>
     <div id="sitenotes-list"><div class="empty-state">Loading…</div></div>
+    </div>
+    </div>
   </div>
 
   <!-- Updates -->
@@ -632,6 +818,8 @@
   </div>
 
   <div id="tab-plan" class="tab-panel active">
+    <div class="page-cols">
+    <div class="page-side">
     <!-- First thing people see: how to ask for changes to their website -->
     <div class="top-card edits-cta" id="edits-cta">
       <div class="top-card-label">Want a change on your website?</div>
@@ -643,12 +831,6 @@
       </div>
       <button class="edits-cta-count" id="edits-cta-count" onclick="showTab('sitenotes')" style="display:none"></button>
     </div>
-
-    <div class="plan-logo jpn-only">
-      <img src="https://development-plan.pages.dev/logo.png" alt="Jesus People Network"
-           onerror="this.style.display='none'">
-    </div>
-
     <div class="top-card" id="meetings-card">
       <div class="top-card-label">Meetings</div>
       <div id="meetings-list"><div class="empty-state" style="padding:4px 0;font-size:13px">No meetings scheduled.</div></div>
@@ -666,7 +848,10 @@
         <div class="error-msg" id="mt-error"></div>
       </details>
     </div>
-
+    <div class="top-card highlight" id="highlights-card">
+      <div class="top-card-label">Latest update <span id="highlights-week" class="top-card-sub"></span></div>
+      <ul class="update-items" id="highlights-list"><li>Loading…</li></ul>
+    </div>
     <div class="top-card" id="links-card">
       <div class="top-card-label">Project links</div>
       <div id="links-list"></div>
@@ -676,25 +861,14 @@
         <button class="btn-save-task" onclick="addLink()">Add link</button>
       </div>
     </div>
-
-    <div class="top-card highlight" id="highlights-card">
-      <div class="top-card-label">Last week's highlights <span id="highlights-week" class="top-card-sub"></span></div>
-      <ul class="update-items" id="highlights-list"><li>Loading…</li></ul>
     </div>
-
-    <div id="stages-container"><!-- stages rendered by JS --></div>
-
-    <div class="top-card ideas" id="ideas-card">
-      <div class="top-card-label">Thoughts &amp; ideas</div>
-      <div id="ideas-list"><div class="empty-state" style="padding:12px 0">Loading…</div></div>
-      <div class="idea-compose">
-        <textarea id="idea-input" rows="2" placeholder="Share a thought or idea…" oninput="autoGrow(this)"></textarea>
-        <button class="btn-save-task" onclick="postIdea()" id="idea-btn">Add idea</button>
-      </div>
+    <div class="page-main">
+    <div class="plan-logo jpn-only">
+      <img src="https://development-plan.pages.dev/logo.png" alt="Jesus People Network"
+           onerror="this.style.display='none'">
     </div>
-
     <div class="top-card waiting" id="client-card">
-      <div class="top-card-label">Waiting on you</div>
+      <div class="top-card-label" id="client-card-label">Waiting on you</div>
       <div class="task-list" id="tasks-client"><div class="empty-state" style="padding:12px 0">Loading…</div></div>
       <div class="add-task-row" id="add-row-client" style="display:none">
         <button class="btn-add-task-open" onclick="openAddTask('client')">+ Add something they need to do</button>
@@ -710,8 +884,8 @@
         </div>
       </div>
     </div>
-
-    <div style="margin-bottom:32px" class="jpn-only">
+    <div id="stages-container"><!-- stages rendered by JS --></div>
+    <div class="jpn-only plan-extra">
       <div class="plan-sub">Timeline</div>
       <div class="top-card highlight" style="margin-bottom:10px;font-size:14px;line-height:1.55">Ivan is aiming to have a first version ready by the end of 2026. That's a goal, not a guarantee; the plan below is the agreed timeline.</div>
       <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden">
@@ -727,11 +901,21 @@
       </div>
     </div>
 
-    <div style="margin-bottom:32px" class="jpn-only">
+    <div class="jpn-only plan-extra">
       <div class="plan-sub">MVP acceptance statement</div>
       <div class="plan-mvp">
         <p>A new creator can register, receive a unique URL, configure three journey sections, publish, receive trackable responses, see their own data and analytics, and the network can see aggregated responses across all creators and trigger a follow-up email.</p>
       </div>
+    </div>
+    <div class="top-card ideas" id="ideas-card">
+      <div class="top-card-label">Ideas</div>
+      <div id="ideas-list"><div class="empty-state" style="padding:12px 0">Loading…</div></div>
+      <div class="idea-compose">
+        <textarea id="idea-input" rows="2" placeholder="Share a thought or idea…" oninput="autoGrow(this)"></textarea>
+        <button class="btn-save-task" onclick="postIdea()" id="idea-btn">Add idea</button>
+      </div>
+    </div>
+    </div>
     </div>
   </div>
 </div>
@@ -972,7 +1156,7 @@
     el.innerHTML = projects.map((p) => {
       const pct = p.tasksTotal ? Math.round(p.tasksDone / p.tasksTotal * 100) : null;
       const attention = waiting(p);
-      const initials = p.name.split(/\s+/).filter(w => /^[A-Za-z0-9]/.test(w) && !/^the$/i.test(w)).slice(0, 2).map(w => w[0].toUpperCase()).join('');
+      const initials = initialsOf(p.name);
       const plan = pct === null ? 'No plan yet' : pct === 100 ? 'All done' : `${p.tasksDone} of ${p.tasksTotal} done`;
       return `<div class="dash-row">
         <div class="dash-ring${pct ? '' : ' empty'}" style="--p:${pct || 0}" aria-hidden="true"><span>${esc(initials)}</span></div>
@@ -1082,7 +1266,12 @@
     }
     const reviewer = isReviewer();
     document.getElementById('portal-screen').classList.toggle('reviewer', reviewer);
-    document.getElementById('project-label').textContent = reviewer ? 'Website review' : 'Your Project';
+    document.getElementById('project-label').textContent = reviewer ? 'Website review' : '';
+    document.getElementById('project-progress').style.display = 'none';
+    stageTasks = {};
+    clearUnreadBadge();
+    _lastSeenCount = 0;
+    document.getElementById('client-card-label').textContent = isAdmin() ? 'Waiting on the client' : 'Waiting on you';
     document.getElementById('review-links-card').style.display = isAdmin() ? '' : 'none';
     document.getElementById('project-share').innerHTML = isAdmin() ? shareMenu(currentProject.id) : '';
     loadReviewChat();
@@ -1164,7 +1353,7 @@
   }
 
   function setUnreadBadge(n) {
-    const tab = [...document.querySelectorAll('.tab')].find(t => t.textContent.trim() === 'Comments');
+    const tab = [...document.querySelectorAll('.tab')].find(t => t.textContent.trim().startsWith('Comments'));
     if (!tab) return;
     let badge = tab.querySelector('.unread-dot');
     if (!badge) { badge = document.createElement('span'); badge.className = 'unread-dot'; tab.appendChild(badge); }
@@ -1206,7 +1395,7 @@
     const wasAtBottom = el.scrollHeight - el.scrollTop <= el.clientHeight + 40;
     el.innerHTML = posts.map(p => {
       const mine = p.author_name === currentUser;
-      const tag = p.urgency && p.urgency !== 'normal' ? `<span class="tag-badge tag-${esc(p.urgency)}">${esc(p.urgency)}</span>` : '';
+      const tag = p.urgency && !['normal', 'open'].includes(p.urgency) ? `<span class="tag-badge tag-${esc(p.urgency)}">${esc(p.urgency)}</span>` : '';
       const del = (mine || isAdmin()) ? `<button class="chat-del" onclick="deleteComment('${p.id}')" title="Delete">✕</button>` : '';
       const edit = mine ? `<button class="chat-edit" onclick="startEditComment('${p.id}')" title="Edit">✎</button>` : '';
       return `<div class="chat-row ${mine ? 'mine' : 'theirs'}" id="comment-${p.id}">
@@ -1389,23 +1578,24 @@
     container.innerHTML = stagesFor().map(s => `
       <div class="plan-stage" id="stage-${s.id}">
         <div class="plan-stage-header-block">
-          <div class="plan-stage-number">${s.num}</div>
+          ${s.num ? `<div class="plan-stage-number">${s.num}</div>` : ''}
           <div class="plan-stage-info">
             <div class="plan-stage-title">${esc(s.title)}</div>
-            <div class="plan-stage-meta">${esc(s.meta)}</div>
+            ${s.meta ? `<div class="plan-stage-meta">${esc(s.meta)}</div>` : ''}
           </div>
         </div>
-        <ul class="scope-list">${s.scope.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
-        ${s.accepted ? `<div style="font-size:12px;color:var(--muted);margin-bottom:12px;padding:10px 12px;background:var(--surface);border:1px solid var(--border);border-radius:7px;line-height:1.5"><span style="font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);display:block;margin-bottom:4px">Accepted when</span>${esc(s.accepted)}</div>` : ''}
-        ${isJPN() ? '<div class="plan-sub">Progress · in the original plan</div>' : ''}
+        ${s.scope.length || s.accepted ? `<details class="stage-scope"><summary>What's included</summary>
+          <ul class="scope-list">${s.scope.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+          ${s.accepted ? `<p class="stage-accepted"><b>Accepted when</b> ${esc(s.accepted)}</p>` : ''}</details>` : ''}
+        ${isJPN() ? '<div class="plan-sub">In the original plan</div>' : ''}
         <div class="task-list" id="tasks-${s.id}"><div class="empty-state" style="padding:16px 0">Loading…</div></div>
         <div class="add-task-row" id="add-row-${s.id}">
           <button class="btn-add-task-open" onclick="openAddTask('${s.id}')">${isAdmin() ? '+ Add item' : '+ Request an item'}</button>
           <div class="add-task-form" id="add-form-${s.id}">
-            ${!isAdmin() ? `<div style="font-size:12px;color:var(--muted);font-family:var(--mono);margin-bottom:8px;letter-spacing:.03em">SUGGEST AN ITEM — Ivan will review and approve</div>` : ''}
+            ${!isAdmin() ? `<div style="font-size:12px;color:var(--muted);font-family:var(--mono);margin-bottom:8px;">Ivan will review and approve it.</div>` : ''}
             <input type="text" placeholder="${isAdmin() ? 'Describe the task or item…' : 'What would you like added?'}" id="add-input-${s.id}" onkeydown="if(event.key==='Enter')saveTask('${s.id}')">
             <div class="add-task-form-row">
-              ${isAdmin() ? `<label style="font-size:12px;color:var(--muted);font-family:var(--mono)">ASSIGN TO</label>
+              ${isAdmin() ? `<label style="font-size:12px;color:var(--muted);">Assign to</label>
               <select id="add-assign-${s.id}">
                 <option value="">No one</option>
                 <option value="client">Client</option>
@@ -1483,7 +1673,7 @@
     const pending = t.urgency === 'pending';
     const done = t.urgency === 'done';
     const comments = taskComments[t.id] || [];
-    const commentLabel = comments.length ? `💬 ${comments.length}` : '+ Note';
+    const commentLabel = comments.length ? `${comments.length} note${comments.length === 1 ? '' : 's'}` : 'Add note';
     const isOpen = openPanels.has(t.id);
     const assignBadge = data.assignee === 'client' ? '<span class="assign-badge assign-client">Client</span>'
                       : data.assignee === 'ivan'   ? '<span class="assign-badge assign-ivan">Ivan</span>'
@@ -1496,14 +1686,14 @@
         : `<button class="btn-task-delete" onclick="deleteTask('${t.id}','${stageId}')" title="Cancel">✕</button>`;
       return `<div class="task-row pending" id="task-row-${t.id}">
         <div class="task-top">
-          <input type="checkbox" class="task-cb" disabled style="opacity:.3">
-          <span class="task-label" style="color:var(--muted)">${esc(data.text)}</span>
+          <input type="checkbox" class="task-cb" disabled aria-label="Awaiting approval">
+          <span class="task-label">${esc(data.text)}</span>
           ${assignBadge}<span class="pending-badge">Awaiting approval</span>${controls}
         </div></div>`;
     }
     return `<div class="task-row${done ? ' done' : ''}" id="task-row-${t.id}">
       <div class="task-top">
-        <input type="checkbox" class="task-cb" ${done ? 'checked' : ''} onchange="toggleTask('${t.id}', this.checked)">
+        <input type="checkbox" class="task-cb" aria-label="${esc(data.text)}" ${done ? 'checked' : ''} onchange="toggleTask('${t.id}', this.checked)">
         <span class="task-label${done ? ' done-text' : ''}">${esc(data.text)}</span>
         ${done && data.date ? `<span class="task-date">${esc(data.date)}</span>` : ''}
         <button class="btn-finish${done ? ' is-done' : ''}" onclick="toggleTask('${t.id}', ${!done})">${done ? 'Reopen' : 'Mark done'}</button>
@@ -1520,7 +1710,27 @@
       </div></div>`;
   }
 
+  // Every task by plan section, so the progress line under the project name stays right.
+  let stageTasks = {};
+  function showProgress() {
+    const all = Object.values(stageTasks).flat().filter(t => t.urgency !== 'pending');
+    const done = all.filter(t => t.urgency === 'done').length;
+    document.getElementById('project-progress').style.display = all.length ? '' : 'none';
+    document.querySelector('#project-progress i').style.width = (all.length ? Math.round(done / all.length * 100) : 0) + '%';
+    document.getElementById('project-progress-text').textContent = done === all.length ? 'All done' : `${done} of ${all.length} done`;
+  }
+
+  // Open tasks first, then the finished ones folded behind a count.
+  const openDone = new Set();
+  function taskGroup(tasks, stageId, key) {
+    const done = tasks.filter(t => t.urgency === 'done');
+    return tasks.filter(t => t.urgency !== 'done').map(t => renderTaskRow(t, stageId)).join('') + (done.length
+      ? `<details class="done-group"${openDone.has(key) ? ' open' : ''} ontoggle="openDone[this.open ? 'add' : 'delete']('${key}')"><summary>${done.length} finished</summary>${done.map(t => renderTaskRow(t, stageId)).join('')}</details>` : '');
+  }
+
   function renderTasks(stageId, tasks) {
+    stageTasks[stageId] = tasks;
+    showProgress();
     const el = document.getElementById(`tasks-${stageId}`);
     const visible = tasks.filter(t =>
       t.urgency !== 'pending' || isAdmin() || t.author_name === currentUser
@@ -1528,10 +1738,10 @@
     if (!visible.length) { el.innerHTML = '<div class="empty-state" style="padding:12px 0;font-size:13px">No items yet.</div>'; return; }
     const agreed = visible.filter(t => getDefaultSection(t.id) === 'agreed');
     const extra = visible.filter(t => getDefaultSection(t.id) !== 'agreed');
-    let html = agreed.map(t => renderTaskRow(t, stageId)).join('');
+    let html = taskGroup(agreed, stageId, stageId);
     if (extra.length) {
-      html += `<div class="plan-section-label extra" style="margin-top:18px">Additional work · beyond the original plan</div>`;
-      html += extra.map(t => renderTaskRow(t, stageId)).join('');
+      html += `<div class="plan-section-label extra">Additional work · beyond the original plan</div>`;
+      html += taskGroup(extra, stageId, stageId + '-extra');
     }
     el.innerHTML = html;
   }
@@ -1726,7 +1936,7 @@
       return `<div class="task-row${done ? ' done' : ''}" style="padding:12px 14px">
         <div class="tc-meta"><span class="tc-name">${esc(n.author_name)}</span><span class="tc-time">${fmt(n.created_at)}${d.path ? ' · ' + esc(d.path) : ''}</span>
           ${done ? '<span class="tag-badge tag-idea">resolved</span>' : ''}
-          ${d.url ? `<a class="btn-task-comments" style="margin-left:auto;text-decoration:none" target="_blank" rel="noopener" href="${esc(noteModeUrl(d.url, n.id))}">View on page ↗</a>` : `<span class="tag-badge tag-question" style="margin-left:auto">edit</span>`}
+          ${d.url ? `<a class="btn-task-comments" style="margin-left:auto;text-decoration:none" target="_blank" rel="noopener" href="${esc(noteModeUrl(d.url, n.id))}">View on page ↗</a>` : '<span style="margin-left:auto"></span>'}
           ${(isAdmin() || n.author_name === currentUser) ? `<button class="tc-del" onclick="deleteSiteNote('${n.id}')" title="Delete">✕</button>` : ''}</div>
         <div class="tc-body" style="margin-top:4px">${linkify(d.text || '')}</div>
         ${replies.map(r => `<div style="margin:8px 0 0 14px;font-size:13px"><b>${esc(r.author_name)}</b> <span class="tc-time">${fmt(r.created_at)}</span><div class="tc-body">${linkify(r.body)}</div></div>`).join('')}
@@ -1914,7 +2124,13 @@
     catch { return { text: body, assignee: null, date: null }; }
   }
   function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
-  function fmt(iso) { return new Date(iso).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'}); }
+  // The year only shows when it isn't this one.
+  function fmt(iso) {
+    const d = new Date(iso);
+    const year = d.getFullYear() === new Date().getFullYear() ? {} : { year: 'numeric' };
+    return d.toLocaleString('en-US', { month: 'short', day: 'numeric', ...year, hour: 'numeric', minute: '2-digit' });
+  }
+  function initialsOf(name) { return name.split(/\s+/).filter(w => /^[A-Za-z0-9]/.test(w) && !/^the$/i.test(w)).slice(0, 2).map(w => w[0].toUpperCase()).join(''); }
 
   // ── Meetings ─────────────────────────────────────────────────────────────
   function meetingWhen(m) {
@@ -2278,7 +2494,7 @@
     document.getElementById('my-projects-btn').style.display = 'none';
     const list = document.getElementById('member-projects');
     list.innerHTML = member.projects.length
-      ? member.projects.map(p => `<button class="member-project" onclick="openMemberProject('${esc(p.id)}')"><span><b>${esc(p.name)}</b><small>${p.role === 'reviewer' ? 'Website review · notes only' : esc(p.client || '')}</small></span><span class="go">Open →</span></button>`).join('')
+      ? member.projects.map(p => `<button class="member-project" onclick="openMemberProject('${esc(p.id)}')"><span class="dash-ring empty" style="--p:0" aria-hidden="true"><span>${esc(initialsOf(p.name))}</span></span><span><b>${esc(p.name)}</b><small>${p.role === 'reviewer' ? 'Website review · notes only' : esc(p.client || '')}</small></span><span class="go" aria-hidden="true">→</span></button>`).join('')
       : '<div class="empty-state" style="padding:16px">No projects yet. Start one below, or add one with a project code.</div>';
     setUpRequestForm(member.projects.filter(p => p.role !== 'reviewer'));
     if (!member.projects.length) document.getElementById('request-box').open = true;
