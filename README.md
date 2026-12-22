@@ -173,6 +173,20 @@ Requests appear at the top of the owner dashboard under **New project requests**
   the project to the requester's account. It also queues a planning job for the studio assistant.
 - **Decline** takes an optional short note, which the requester sees.
 
+**Changes to an existing project** use the same form (**New project or request** > **A change to a project**).
+A client's change becomes a task in that project's plan and waits for approval under **Needs your attention**.
+The owner has the same form on All projects: a change goes straight into the plan, and a new project can
+include the client's name and email.
+
+**From Claude Code**, type `/new-request` and say what is needed. It runs `tools/new-request.mjs`, which posts
+to `/api/requests` with the studio key. Everything it creates waits for the owner, and clients can't see its
+changes until they are approved. The key can only create requests and read project names. Setup (once):
+
+1. Make a long random key: `openssl rand -hex 32`.
+2. Cloudflare Pages project > Settings > Variables and secrets: add it as the secret `STUDIO_KEY`, then redeploy.
+3. In the Claude Code environment, save the same key as the network secret for `kovalenko-creatives.pages.dev`
+   (header `Authorization`, prefix `Bearer`). On your own computer, set `STUDIO_KEY` in your shell instead.
+
 New projects are stored in `portal_projects`, requests in `portal_requests`, and assistant jobs in
 `portal_agent_jobs`. The fixed projects in `functions/api/_projects.js` still work as before.
 

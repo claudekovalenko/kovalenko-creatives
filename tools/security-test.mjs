@@ -199,6 +199,41 @@ const sent2 = await call(requests, '/api/requests', { method: 'POST', headers: S
 await call(requests, `/api/requests?id=${sent2.data.id}`, { method: 'PATCH', headers: A, body: { action: 'decline', reason: 'Fully booked until spring' } });
 check((await call(requests, '/api/requests', { headers: S })).data.requests.find(q => q.id === sent2.data.id)?.status === 'declined', 'a declined request shows as declined to the requester');
 
+// Changes to an existing project, Ivan's own requests, and the studio key Claude Code uses.
+const taskOf = id => ({ ...sqlite.prepare('SELECT * FROM portal_posts WHERE id = ?').get(id) });
+const change = { plan_id: np.id, details: 'Add the spring retreat on March 6' };
+const ch = await call(requests, '/api/requests', { method: 'POST', headers: S, body: change });
+check(ch.status === 201 && taskOf(ch.data.id).urgency === 'pending' && taskOf(ch.data.id).author_name === 'Sam Lee', 'a client can ask for a change, and it waits for approval');
+check((await call(requests, '/api/requests', { method: 'POST', headers: { cookie: other.cookie, origin: ORIGIN }, body: change })).status === 403, 'nobody can ask for a change to a project they do not have');
+check((await call(requests, '/api/requests', { method: 'POST', body: change })).status === 401, 'asking for a change needs a sign-in');
+check((await call(requests, '/api/requests', { method: 'POST', headers: { cookie: sam.cookie, origin: 'https://evil.example' }, body: change })).status === 403, 'a change request from another site is refused');
+const own = await call(requests, '/api/requests', { method: 'POST', headers: { ...A, origin: ORIGIN }, body: change });
+check(own.status === 201 && taskOf(own.data.id).urgency === 'open', "Ivan's own change goes straight into the plan");
+const ownNew = await call(requests, '/api/requests', { method: 'POST', headers: A, body: { ...ask, org: 'Hope Chapel' } });
+const ownAcc = await call(requests, `/api/requests?id=${ownNew.data.id}`, { method: 'PATCH', headers: A, body: { action: 'accept', name: 'Hope Chapel website' } });
+check(ownNew.status === 201 && ownAcc.status === 200 && !sqlite.prepare('SELECT 1 FROM portal_member_projects WHERE plan_id = ?').get(ownAcc.data.project.id), 'Ivan can create a new project request without a client email');
+
+const K = { Authorization: `Bearer ${'k'.repeat(40)}` };
+check((await call(requests, '/api/requests', { method: 'POST', headers: K, body: change })).status === 401, 'the studio key does nothing until it is set');
+env.STUDIO_KEY = 'short';
+check((await call(requests, '/api/requests', { method: 'POST', headers: { Authorization: 'Bearer short' }, body: change })).status === 401, 'a short studio key is ignored');
+env.STUDIO_KEY = 'k'.repeat(40);
+check((await call(requests, '/api/requests', { method: 'POST', headers: { Authorization: `Bearer ${'x'.repeat(40)}` }, body: change })).status === 401, 'a wrong studio key is refused');
+const kc = await call(requests, '/api/requests', { method: 'POST', headers: K, body: change });
+check(kc.status === 201 && taskOf(kc.data.id).urgency === 'pending', 'a change from Claude Code waits for approval');
+const samSees = (await call(posts, `/api/posts?plan_id=${np.id}`, { headers: S })).data;
+check(!samSees.some(t => t.id === kc.data.id || t.task_id === kc.data.id), 'clients cannot see a Claude Code request, or its history, before approval');
+check((await call(requests, '/api/requests', { method: 'POST', headers: K, body: { ...change, plan_id: 'nope' } })).status === 404, 'a change needs a real project');
+const kn = await call(requests, '/api/requests', { method: 'POST', headers: K, body: { ...ask, org: 'New Church' } });
+check(kn.status === 201 && (await call(requests, '/api/requests', { headers: A })).data.requests.some(q => q.id === kn.data.id && q.status === 'new'), 'a new project from Claude Code lands in the request list');
+const kg = (await call(requests, '/api/requests', { headers: K })).data;
+check(!kg.requests && kg.projects.length > 0 && kg.projects.every(p => Object.keys(p).join() === 'id,name'), 'the studio key reads only project names, never codes or requests');
+check((await call(requests, `/api/requests?id=${kn.data.id}`, { method: 'PATCH', headers: K, body: { action: 'accept' } })).status === 403
+  && (await call(posts, `/api/posts?plan_id=${np.id}`, { headers: K })).status === 401
+  && (await call(projects, '/api/projects?all=1', { headers: K })).status === 401, 'the studio key cannot accept requests or open projects');
+const flood = await Promise.all(Array.from({ length: 30 }, () => call(requests, '/api/requests', { method: 'POST', headers: S, body: change })));
+check(flood.some(r => r.status === 429) && sqlite.prepare(`SELECT COUNT(*) n FROM portal_posts WHERE plan_id = ? AND kind = 'task' AND urgency = 'pending'`).get(np.id).n <= 21, 'waiting changes on one project are capped');
+
 // Inquiries from the public website's form: no sign-in, straight into Ivan's request list.
 const SITE = { origin: ORIGIN };
 const inq = { name: 'Dana Lee', email: 'Dana@Example.com', org: 'Lee Bakery', kind: 'website', details: 'A small site with our menu and an order form for cakes.', timeline: 'March', budget: '3k-8k' };

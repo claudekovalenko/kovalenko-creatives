@@ -40,6 +40,13 @@ export async function isAdminRequest(request, env) {
   return sameString(await hmac(env.ADMIN_PASSWORD, 'admin.' + exp), sig);
 }
 
+// The studio key lets Claude Code create requests (functions/api/requests.js). It is not an admin sign-in:
+// no other endpoint accepts it. Off until STUDIO_KEY is set in Cloudflare, and short keys are ignored.
+export function isStudioRequest(request, env) {
+  const key = (request.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
+  return typeof env.STUDIO_KEY === 'string' && env.STUDIO_KEY.length >= 32 && sameString(key, env.STUDIO_KEY);
+}
+
 // Project access passes. Opening a project with its code gives the browser a signed pass for that one
 // project; every read and change of its posts must carry it (header X-Project-Access). Without a pass,
 // or with a pass for a different project, nothing is returned. Passes last 90 days.

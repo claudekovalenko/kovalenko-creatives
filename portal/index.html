@@ -170,7 +170,7 @@
     .req-field { display: grid; gap: 6px; font-size: 12px; color: var(--muted); min-width: 0; }
     .req-field input, .req-field textarea, .req-field select { min-width: 0; background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 10px 12px; border-radius: 8px; font: inherit; font-size: 15px; color-scheme: dark; }
     .req-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
-    .req-thanks { font-size: 14px; color: var(--accent); }
+    .req-thanks { margin-top: 10px; font-size: 14px; color: var(--accent); }
     .req-item { padding: 14px 16px; border: 1px solid var(--border); border-radius: 10px; margin-bottom: 8px; background: var(--surface, transparent); }
     .req-item-top { display: flex; gap: 8px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; }
     .req-status { font-family: var(--mono); font-size: 10px; letter-spacing: .05em; text-transform: uppercase; padding: 2px 8px; border-radius: 20px; border: 1px solid var(--border); color: var(--muted); }
@@ -448,21 +448,32 @@
     <div class="project-title">Your projects</div>
   </div>
   <div id="member-projects" class="dash-list"></div>
-  <div class="dash-section">Start a new project</div>
+  <div id="request-home">
+  <div id="request-area">
+  <div class="dash-section">New project or request</div>
   <div class="top-card request-card">
     <details id="request-box">
-      <summary><span><b>Tell me what you need</b><small>Takes two minutes.</small></span><span class="go">Start →</span></summary>
+      <summary><span><b id="req-title">Tell me what you need</b><small id="req-sub">Takes two minutes.</small></span><span class="go">Start →</span></summary>
       <div class="request-form">
-        <div class="req-label">What kind of project?</div>
-        <div class="req-kinds" id="req-kinds">
+        <div class="req-kinds" id="req-types" role="radiogroup" aria-label="New project or change" style="margin-top:0">
+          <label><input type="radio" name="req-type" value="new" checked onchange="showRequestType()"><span><b>A brand new project</b><small>A website, app or integration</small></span></label>
+          <label><input type="radio" name="req-type" value="change" onchange="showRequestType()"><span><b>A change to a project</b><small>An update, event, page or fix</small></span></label>
+        </div>
+        <label class="req-field" id="req-project-field" style="display:none">Which project?<select id="req-project"></select></label>
+        <div class="req-label req-new-only">What kind of project?</div>
+        <div class="req-kinds req-new-only" id="req-kinds">
           <label><input type="radio" name="req-kind" value="church-website" checked><span><b>Church website</b><small>New site or a redesign</small></span></label>
           <label><input type="radio" name="req-kind" value="ministry-platform"><span><b>Ministry or network platform</b><small>Accounts, sign-ups, a members area</small></span></label>
           <label><input type="radio" name="req-kind" value="app-or-integration"><span><b>App or integration</b><small>A tool, or connecting systems</small></span></label>
           <label><input type="radio" name="req-kind" value="other"><span><b>Something else</b><small>Not sure yet? Pick this</small></span></label>
         </div>
-        <label class="req-field">Church, ministry or business name<input id="req-org" type="text" maxlength="120" placeholder="e.g. Grace Fellowship"></label>
-        <label class="req-field">What do you need, and why now?<textarea id="req-details" rows="5" maxlength="5000" placeholder="What should it do, and who is it for?"></textarea></label>
-        <div class="req-row">
+        <label class="req-field req-new-only">Church, ministry or business name<input id="req-org" type="text" maxlength="120" placeholder="e.g. Grace Fellowship"></label>
+        <div class="req-row" id="req-for-client" style="display:none">
+          <label class="req-field">Client's name (optional)<input id="req-name" type="text" maxlength="120"></label>
+          <label class="req-field">Client's email (optional)<input id="req-email" type="email" maxlength="254"></label>
+        </div>
+        <label class="req-field"><span id="req-details-label">What do you need, and why now?</span><textarea id="req-details" rows="5" maxlength="5000" placeholder="What should it do, and who is it for?"></textarea></label>
+        <div class="req-row req-new-only">
           <label class="req-field">When would you like it? (optional)<input id="req-timeline" type="text" maxlength="200" placeholder="e.g. before Easter"></label>
           <label class="req-field">Budget (optional)<select id="req-budget"><option value="not-sure">Not sure yet</option><option value="under-3k">Under $3,000</option><option value="3k-8k">$3,000 – $8,000</option><option value="8k-20k">$8,000 – $20,000</option><option value="20k-plus">Over $20,000</option></select></label>
         </div>
@@ -470,7 +481,9 @@
         <div class="error-msg" id="req-error"></div>
       </div>
     </details>
-    <div id="req-thanks" class="req-thanks" style="display:none">Thanks! Your request is in. You'll see it below, and the project appears here once it's accepted.</div>
+    <div id="req-thanks" role="status" class="req-thanks" style="display:none"></div>
+  </div>
+  </div>
   </div>
   <div id="my-requests"></div>
 
@@ -495,6 +508,7 @@
       <a href="#projects-title" class="dash-stat"><b id="stat-projects">0</b><span id="stat-projects-l">projects</span></a>
     </div>
   </div>
+  <div id="request-owner-slot"></div>
   <div id="requests-wrap" style="display:none">
     <div class="dash-section">Requests <span class="count" id="requests-count"></span></div>
     <div id="requests-list"></div>
@@ -934,6 +948,7 @@
       </div>`;
     }).join('') || '<div class="empty-state">No projects yet.</div>';
     window._allProjects = projects;
+    setUpRequestForm(projects);
     loadRequests();
     loadInbox();
   }
@@ -2043,25 +2058,59 @@
   const STATUS_LABELS = { new: 'Waiting for Ivan', accepted: 'Accepted', declined: 'Not this time' };
   const shortDate = d => new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 
+  // One form, used on the client's home page and on Ivan's dashboard.
+  const requestType = () => (document.querySelector('input[name="req-type"]:checked') || {}).value;
+  function setUpRequestForm(projects) {
+    const admin = isAdmin();
+    document.getElementById(admin ? 'request-owner-slot' : 'request-home').appendChild(document.getElementById('request-area'));
+    if (admin) {
+      document.getElementById('req-title').textContent = 'Create a request';
+      document.getElementById('req-sub').textContent = 'For a client, or for yourself.';
+    }
+    const select = document.getElementById('req-project');
+    const picked = select.value;
+    select.innerHTML = projects.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
+    if (projects.some(p => p.id === picked)) select.value = picked;
+    // Without a project there is nothing to change, so there is no choice to make.
+    document.getElementById('req-types').style.display = projects.length ? '' : 'none';
+    if (!projects.length) document.querySelector('input[name="req-type"][value="new"]').checked = true;
+    showRequestType();
+  }
+  function showRequestType() {
+    const change = requestType() === 'change';
+    document.querySelectorAll('.req-new-only').forEach(e => e.style.display = change ? 'none' : '');
+    document.getElementById('req-project-field').style.display = change ? '' : 'none';
+    document.getElementById('req-for-client').style.display = !change && isAdmin() ? '' : 'none';
+    document.getElementById('req-details-label').textContent = change ? 'What would you like changed or added?' : 'What do you need, and why now?';
+    document.getElementById('req-details').placeholder = change ? 'Include dates, times, places and wording if you have them.' : 'What should it do, and who is it for?';
+    document.getElementById('req-send').textContent = isAdmin() ? (change ? 'Add to the plan' : 'Create request') : 'Send request';
+  }
+
   async function sendRequest() {
     const err = document.getElementById('req-error');
     const btn = document.getElementById('req-send');
-    err.style.display = 'none';
+    const thanks = document.getElementById('req-thanks');
+    const val = id => document.getElementById(id).value;
+    const change = requestType() === 'change';
+    err.style.display = thanks.style.display = 'none';
     btn.disabled = true;
     try {
-      const r = await _fetch('/api/requests', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
-        template: (document.querySelector('input[name="req-kind"]:checked') || {}).value,
-        org: document.getElementById('req-org').value,
-        details: document.getElementById('req-details').value,
-        timeline: document.getElementById('req-timeline').value,
-        budget: document.getElementById('req-budget').value,
-      }) });
+      const r = await fetch('/api/requests', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(change
+        ? { plan_id: val('req-project'), details: val('req-details') }
+        : {
+          template: (document.querySelector('input[name="req-kind"]:checked') || {}).value,
+          org: val('req-org'), details: val('req-details'), timeline: val('req-timeline'), budget: val('req-budget'),
+          ...(isAdmin() ? { name: val('req-name'), email: val('req-email') } : {}),
+        }) });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) { err.textContent = d.error || 'Could not send the request.'; err.style.display = 'block'; return; }
-      for (const id of ['req-org', 'req-details', 'req-timeline']) document.getElementById(id).value = '';
+      for (const id of ['req-org', 'req-details', 'req-timeline', 'req-name', 'req-email']) document.getElementById(id).value = '';
       document.getElementById('request-box').open = false;
-      document.getElementById('req-thanks').style.display = 'block';
-      loadMyRequests();
+      thanks.textContent = change
+        ? (isAdmin() ? `Added to the plan for ${d.project.name}.` : `Thanks! Your request is in the plan for ${d.project.name}, waiting for Ivan to approve it.`)
+        : (isAdmin() ? 'Request created. Accept it below to start the project.' : "Thanks! Your request is in. You'll see it below, and the project appears here once it's accepted.");
+      thanks.style.display = 'block';
+      if (isAdmin()) showProjects(); else loadMyRequests();
     } catch { err.textContent = 'Connection error. Try again.'; err.style.display = 'block'; }
     finally { btn.disabled = false; }
   }
@@ -2178,6 +2227,7 @@
     list.innerHTML = member.projects.length
       ? member.projects.map(p => `<button class="member-project" onclick="openMemberProject('${esc(p.id)}')"><span><b>${esc(p.name)}</b><small>${p.role === 'reviewer' ? 'Website review · notes only' : esc(p.client || '')}</small></span><span class="go">Open →</span></button>`).join('')
       : '<div class="empty-state" style="padding:16px">No projects yet. Start one below, or add one with a project code.</div>';
+    setUpRequestForm(member.projects.filter(p => p.role !== 'reviewer'));
     if (!member.projects.length) document.getElementById('request-box').open = true;
     loadMyRequests();
     if (_codeParam && !member.projects.some(p => p.code === _codeParam.toUpperCase())) {
