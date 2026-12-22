@@ -1,5 +1,5 @@
 // Small touches of motion for the public site: sections ease in as they come
-// into view, the scope panel's bars fill, the project count ticks up and the
+// into view, the project count ticks up and the
 // service cards light up where the pointer is. Nothing here is needed to read
 // the page; with reduced motion, or without JavaScript, it all simply shows.
 (function () {
@@ -45,8 +45,6 @@
     watch();
     new MutationObserver(watch).observe(grid, { childList: true });
   }
-  // The scope panel's bars fill one after another.
-  document.querySelectorAll('.checks b').forEach(function (b, i) { b.style.setProperty('--d', (0.3 + i * 0.18).toFixed(2) + 's'); });
 
   function countUp(node) {
     var target = parseInt(node.textContent, 10);

@@ -74,7 +74,7 @@ for (const [name, opts] of SIZES) {
 
   // Fonts come from the site itself
   const fonts = await page.evaluate(async () => { await document.fonts.ready; return [...document.fonts].filter(f => f.status === 'loaded').map(f => f.family); });
-  check(fonts.some(f => f.includes('Inter Tight')) && fonts.some(f => f.includes('JetBrains Mono')), `${name}: self-hosted fonts load`);
+  check(fonts.some(f => f.includes('Inter Tight')), `${name}: self-hosted fonts load`);
 
   // Project cards and carousel
   check(await page.locator('.proj').count() === PROJECT_COUNT, `${name}: all ${PROJECT_COUNT} project cards show`);

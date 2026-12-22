@@ -1,6 +1,6 @@
 # Kovalenko Creatives
 
-The website for Kovalenko Creatives, a software studio that builds websites, apps and integrations for businesses. It uses the "Studio" design: a light, roomy layout with real project screenshots at the top, one green accent, and a dark code-style panel for the sample scope. It shows what the studio builds (with optional maintenance and upgrades), selected work with real app screenshots, how a project runs, the company background and toolkit, and how to get in touch.
+The website for Kovalenko Creatives, a software studio that builds websites, apps and integrations for businesses. It uses the "Studio" design: a light, roomy layout with real project screenshots at the top, one green accent, and plain words instead of technical ones. It shows what the studio builds (with optional maintenance and upgrades), selected work with real app screenshots, how a project runs, the company background and toolkit, and how to get in touch.
 
 It is a plain static site. There is no build step, no framework, no server and no third-party scripts.
 
@@ -8,7 +8,7 @@ It is a plain static site. There is no build step, no framework, no server and n
 
 | File | What it holds |
 |---|---|
-| `index.html` | Page structure and all fixed copy: hero with project screenshots, services, work, process with the sample scope panel, company and toolkit, contact |
+| `index.html` | Page structure and all fixed copy: hero with project screenshots, services, work, process with the sample project panel, about, contact |
 | `styles.css` | All styling for the Studio design. Colours and fonts are tokens at the top, with light and dark versions |
 | `projects.js` | The data the page renders: project totals (`BODY_OF_WORK`) and the project cards (`PROJECTS`) |
 | `app.js` | Renders the project cards and their screenshot carousels, the project total and the copy-email button |
@@ -16,7 +16,7 @@ It is a plain static site. There is no build step, no framework, no server and n
 | `motion.js` | Scroll reveals, the project count-up and the service-card glow; skipped for visitors who ask for less motion |
 | `chat.js` | The "Questions?" assistant: answers common questions from a fixed list and leads visitors to email. Runs entirely in the browser |
 | `images/` | Screenshots used in the project carousels |
-| `fonts/` | The two typefaces (Inter Tight, JetBrains Mono), self-hosted, with their SIL Open Font License files |
+| `fonts/` | The typeface (Inter Tight), self-hosted, with its SIL Open Font License file |
 | `tools/check.mjs` | Site check: data loads, screenshots and links exist, no private details, no risky claims. Run `npm run check` |
 | `tools/browser-test.mjs` | Browser tests: loads the page at five screen sizes and checks layout, accessibility, keyboard use, screenshots, assistant, security and search basics. Run `npm test` |
 | `package.json` | Test tools only (Playwright and axe). The site itself needs nothing installed |
@@ -206,23 +206,25 @@ Spam and floods: only this site's own pages can post, a hidden field catches sim
 ## Review links (two levels of access)
 
 - **Collaborators** open a project with its project code or invite link. They see the essentials:
-  **Overview** (progress, what is waiting on them, the plan to read, meetings, the latest update and links),
-  **Changes** and **Messages**. They tick off only their own items. Ideas, history, item requests and message
-  tags are only on the owner's screen; this is a simpler view, not a permission, so the API still allows them.
+  **Website** (the first screen: the live site to tap, **Edits**, and **General comments**) and **Plan** (progress,
+  what is waiting on them, the plan to read, meetings, the latest update and links). They tick off only their own
+  items. Ideas, history and item requests are only on the owner's screen; this is a simpler view, not a
+  permission, so the API still allows them.
 
-The **Want a change?** box shows the project's real website, small and live (a sandboxed frame of its address in
-`PROJECT_SITES`), with a sample note on it. Tapping it opens the site to pin notes; **Type it instead** goes to the
-Changes tab. A site that refuses to be framed shows an empty preview, but the link still works. On the plan, the
-circle finishes an item and tapping the item opens its notes (and **Remove this item** for the owner).
+The picture on the first screen is the project's real website, small and live (a sandboxed frame of its address in
+`PROJECT_SITES`), with a sample note on it. Tapping it opens the site to pin notes. A site that refuses to be framed
+shows an empty picture, but the link still works. On the plan, the circle finishes an item and tapping the item opens
+its notes (and **Remove this item** for the owner). **History** and **Copy for Claude** are at the end of the plan.
+
 - **Reviewers** open a project with a review link (code `R-XXXX-XXXX-XXXX`). They see only the website and
-  the **Edits & notes** tab. They can pin notes on the website, add edits, reply to notes, and comment in
-  **Comments on the website** (messages with task_id `review`, which the whole project team also sees). The API
+  the **Website** page. They can pin notes on the website, add edits, reply to notes, and comment in
+  **General comments** (messages with task_id `review`, which the whole project team also sees). The API
   refuses everything else: tasks, chat, updates, history, ideas, links and meetings.
 
 Each project has one reviewer link that all reviewers share. Use **Share link ▾** on a project (on the
 dashboard, or next to the project name inside it): **Collaborator link** copies the full-access invite, and
 **Reviewer link** copies the reviewer link, making it the first time. It also appears inside the project under
-**Edits & notes → Reviewer link**, where **Turn off** stops it straight away (every request checks that the
+**Plan → Reviewer link**, where **Turn off** stops it straight away (every request checks that the
 link is still active). After turning it off, the next **Reviewer link** makes a new one.
 Links are stored in `portal_share_links`.
 

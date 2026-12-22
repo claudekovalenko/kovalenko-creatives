@@ -99,21 +99,6 @@
     .tag-urgent   { background: #3d1a1a; color: #f97316; border: 1px solid #5a2a1a; }
     .tag-idea     { background: #1f3020; color: #4ade80; border: 1px solid #2a4a2f; }
 
-    .compose { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
-    .compose-input-row { display: flex; gap: 8px; align-items: flex-end; }
-    .compose textarea { flex: 1; background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 10px 12px; border-radius: 8px; font-size: 14px; font-family: var(--sans); resize: none; min-height: 44px; max-height: 120px; outline: none; line-height: 1.5; overflow-y: auto; }
-    .compose textarea:focus { border-color: var(--accent); }
-    .btn-post { background: var(--accent); color: var(--bg); border: none; padding: 10px 18px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: var(--sans); flex-shrink: 0; height: 44px; }
-    .btn-post:hover { opacity: .9; }
-    .btn-post:disabled { opacity: .4; cursor: not-allowed; }
-    .compose-tags { display: flex; gap: 6px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
-    .compose-tags-label { font-size: 11px; font-family: var(--mono); color: var(--muted); letter-spacing: .04em; margin-right: 2px; }
-    .tag-pill { border: 1px solid var(--border); background: var(--bg); color: var(--muted); border-radius: 20px; padding: 3px 10px; font-size: 11px; font-family: var(--mono); cursor: pointer; letter-spacing: .03em; }
-    .tag-pill:hover { border-color: var(--muted); color: var(--text); }
-    .tag-pill.selected-question { background: #1c2e4a; color: #58a6ff; border-color: #1f3a5f; }
-    .tag-pill.selected-feedback { background: #2a1f4a; color: #c084fc; border-color: #3d2b6e; }
-    .tag-pill.selected-urgent   { background: #3d1a1a; color: #f97316; border-color: #5a2a1a; }
-    .tag-pill.selected-idea     { background: #1f3020; color: #4ade80; border-color: #2a4a2f; }
     .feed-toolbar { display: flex; justify-content: flex-end; margin-bottom: 10px; }
     .btn-copy-claude { background: none; border: 1px solid var(--border); color: var(--muted); padding: 5px 12px; border-radius: 6px; cursor: pointer; font-size: 11px; font-family: var(--mono); letter-spacing: .04em; }
     .btn-copy-claude:hover { color: var(--accent); border-color: var(--accent); }
@@ -147,7 +132,6 @@
     .scope-list li { font-size: 14px; line-height: 1.55; padding: 3px 0 3px 20px; position: relative; }
     .scope-list li::before { content: '○'; position: absolute; left: 2px; color: var(--accent); font-size: 11px; top: 5px; }
     .task-date { font-size: 11px; font-family: var(--mono); color: var(--muted); flex-shrink: 0; }
-    .edits-cta-text { font-size: 14px; line-height: 1.6; margin: 0 0 12px; }
     .edits-cta-count { margin-top: 10px; background: none; border: 0; padding: 4px 0; color: var(--accent); font: inherit; font-size: 13px; cursor: pointer; }
     .request-card details > summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; }
     .request-card details > summary::-webkit-details-marker { display: none; }
@@ -456,12 +440,10 @@
       .page-side, .page-main { display: contents; }
       .page-main > *, .page-side > * { order: 6; min-width: 0; }
       .plan-logo { order: 0; }
-      #edits-cta, #preview-slot { order: 1; }
-      #client-card, #add-edit-card { order: 2; }
-      #meetings-card, #sitenotes-list { order: 3; }
+      #client-card { order: 2; }
+      #meetings-card { order: 3; }
       .client #client-card { order: 0; }
       #stages-container { order: 4; }
-      #sitenotes-list { margin-bottom: 24px; }
       .plan-extra { order: 5; }
     }
     @media (min-width: 960px) {
@@ -473,7 +455,7 @@
     .top-card, .top-card.highlight, .top-card.waiting, .top-card.ideas, .update-item { border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 16px; }
     .top-card-label, .top-card.waiting .top-card-label, .top-card.ideas .top-card-label { margin-bottom: 10px; font-family: inherit; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; text-transform: none; color: var(--text); }
     .top-card-sub { margin-left: 4px; font-size: 13px; font-weight: 400; }
-    .card-text, .edits-cta-text { margin: 0 0 12px; font-size: 14px; line-height: 1.5; color: var(--muted); }
+    .card-text { margin: 0 0 12px; font-size: 14px; line-height: 1.5; color: var(--muted); }
     .card-text b { color: var(--text); font-weight: 600; }
     #member-screen .dash-section { margin: 32px 0 10px; font-family: inherit; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; text-transform: none; color: var(--text); }
     .member-hello { margin-bottom: 22px; }
@@ -536,13 +518,11 @@
     .waiting .top-card-label { margin-bottom: 4px; }
     @media (max-width: 600px) {
       #portal-screen { padding: 24px 16px 48px; }
-      .tabs { justify-content: space-between; gap: 12px; margin-bottom: 20px; }
-      .tab { padding: 0; font-size: 13px; }
+      .tabs { gap: 26px; margin-bottom: 24px; }
+      .tab { padding: 0; font-size: 15px; }
       .task-top { row-gap: 8px; }
       .task-top .task-label { flex-basis: calc(100% - 40px); }
       .task-cb + .task-label + *, .task-mark + .task-label + * { margin-left: 32px; }
-      .client .tabs { justify-content: flex-start; gap: 26px; }
-      .client .tab { font-size: 15px; }
       .task-top .task-date { flex-basis: calc(100% - 32px); }
       .task-top .task-date + * { margin-left: 32px; }
     }
@@ -566,8 +546,6 @@
     .idea-row { padding: 12px 0; }
     .idea-row:first-child { padding-top: 0; }
 
-    #sitenotes-list > .task-row { margin-bottom: 8px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
-    #sitenotes-list > .task-row.done { background: none; }
     #sitenotes-list > .task-row.done .tc-body { color: var(--muted); }
     #sitenotes-list .tc-del { margin-left: 0; }
     .tc-body { font-size: 14px; }
@@ -578,10 +556,6 @@
     .chat-feed { gap: 16px; }
     .chat-bubble { max-width: 80%; border-radius: 16px; font-size: 15px; }
     .chat-row.mine .chat-bubble { background: rgb(79 209 161 / .16); color: var(--text); }
-    .compose { border-radius: 14px; }
-    .compose textarea, .btn-post { border-radius: 10px; }
-    .compose-tags-label, .tag-pill { font-family: inherit; font-size: 12.5px; letter-spacing: 0; }
-    .tag-pill { min-height: 30px; padding: 0 12px; }
 
     .update-week { margin-bottom: 8px; }
     .update-items li { font-size: 15px; }
@@ -604,9 +578,30 @@
     .pv-page iframe { position: absolute; top: 0; left: 0; width: 1200px; height: 750px; border: 0; transform: scale(var(--s, .25)); transform-origin: 0 0; pointer-events: none; }
     .pv-note { position: absolute; right: 12px; bottom: 12px; z-index: 1; padding: 7px 11px 8px; border-radius: 12px 12px 3px 12px; background: #fff; color: #0e1116; font-size: 12.5px; font-weight: 500; line-height: 1.35; box-shadow: 0 6px 20px rgb(0 0 0 / .35); }
     .pv-note small { display: block; font-size: 10.5px; font-weight: 400; color: #5b6470; }
-    #edits-cta .edits-cta-text { margin: 12px 0 0; }
-    #edits-cta .edits-cta-text:empty { display: none; }
-    #type-change { margin-top: 0; }
+    .home-cols { counter-reset: step; }
+    .home-step { margin-bottom: 40px; }
+    .home-step > h2 { counter-increment: step; display: flex; align-items: center; gap: 10px; margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
+    .home-step > h2::before { content: counter(step); display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: rgb(79 209 161 / .14); color: var(--accent); font-size: 14px; letter-spacing: 0; }
+    .home-step > p { margin: 6px 0 14px; font-size: 15px; line-height: 1.5; color: var(--muted); }
+    @media (min-width: 960px) {
+      .home-cols { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 56px; align-items: start; }
+      .home-site { position: sticky; top: 90px; }
+      .home-cols:has(.home-site[style*="none"]) { grid-template-columns: minmax(0, 680px); }
+    }
+    .say { display: flex; align-items: flex-end; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+    .say:focus-within { border-color: var(--accent); }
+    .say textarea { flex: 1; min-width: 0; min-height: 50px; padding: 13px 4px 13px 16px; border: 0; outline: 0; background: none; color: var(--text); font: inherit; font-size: 16px; line-height: 1.5; resize: none; }
+    .say button { min-height: 50px; padding: 0 16px; border: 0; background: none; color: var(--accent); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+    .say button:disabled { opacity: .5; }
+    #sitenotes-list { margin-top: 8px; }
+    #sitenotes-list .task-row { margin: 0; padding: 14px 2px !important; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: none; }
+    .edits-done > summary { padding: 12px 2px; font-size: 14px; color: var(--muted); cursor: pointer; }
+    #comment-list { min-height: 0; max-height: 380px; margin-bottom: 14px; }
+    #comment-list .empty-state, #review-chat .empty-state { padding: 0 !important; text-align: left; font-size: 14px; }
+    #review-chat { margin-bottom: 14px; }
+    #tab-plan .project-progress { margin: 0 0 20px; }
+    .owner-links { display: flex; gap: 20px; }
+    .owner-links .btn-copy-claude { min-height: 32px; padding: 4px 0; border: 0; font-size: 13px; color: var(--muted); }
     .tab-count { margin-left: 6px; font-size: 12px; color: var(--muted); }
 
     .header .btn-sm, #tab-plan .btn-task-comments, #tab-sitenotes .btn-task-comments, .btn-reject { border-color: transparent; background: none; }
@@ -633,9 +628,7 @@
       #tab-plan .task-top:not(:has(.pending-badge, .task-date)) > .task-label + * { margin-left: 0; }
     }
 
-    .client-only { display: none; }
-    .client .client-only { display: inline-block; margin: 0 0 12px; }
-    .client .tab[data-tab="updates"], .client .tab[data-tab="history"], .client #ideas-card, .client .add-task-row, .client .compose-tags, .client .assign-badge { display: none; }
+    .client #ideas-card, .client .add-task-row, .client .assign-badge { display: none; }
     .task-mark { flex-shrink: 0; width: 20px; height: 20px; border: 2px solid #4b535d; border-radius: 50%; }
     .task-mark.on { border-color: var(--accent); background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%230b0f14' stroke-width='2.4'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E") center / 14px no-repeat; }
     .code-box { margin-top: 28px; font-size: 14px; }
@@ -652,7 +645,7 @@
     .login-box .btn-google, .login-box .btn-primary { min-height: 48px; border-radius: 10px; font-size: 15px; font-weight: 600; }
     @media (max-width: 600px) {
       .login-box { padding: 28px 22px; }
-      .field input, .idea-compose textarea, .compose textarea, #member-code, .req-field input, .req-field textarea, .req-field select, .add-task-form input[type=text], .task-compose input, .link-add input, .meeting-grid input, .meeting-grid textarea { font-size: 16px; }
+      .field input, .idea-compose textarea, .say textarea, #member-code, .req-field input, .req-field textarea, .req-field select, .add-task-form input[type=text], .task-compose input, .link-add input, .meeting-grid input, .meeting-grid textarea { font-size: 16px; }
     }
   </style>
 </head>
@@ -781,98 +774,77 @@
   <div class="project-header">
     <div class="project-label" id="project-label"></div>
     <div class="project-title-row"><h1 class="project-title" id="project-name"></h1><span id="project-share"></span></div>
-    <div class="project-progress" id="project-progress" style="display:none"><span class="progress-track"><i></i></span><span id="project-progress-text"></span></div>
   </div>
 
   <div class="tabs" id="tabs">
-    <button class="tab active" data-tab="plan" onclick="showTab('plan')">Plan</button>
-    <button class="tab" data-tab="sitenotes" onclick="showTab('sitenotes')">Edits &amp; notes</button>
-    <button class="tab" data-tab="comments" onclick="showTab('comments')">Comments</button>
-    <button class="tab" data-tab="updates" onclick="showTab('updates')">Updates</button>
-    <button class="tab" data-tab="history" onclick="showTab('history')">History</button>
+    <button class="tab active" data-tab="sitenotes" onclick="showTab('sitenotes')">Website</button>
+    <button class="tab" data-tab="plan" onclick="showTab('plan')">Plan</button>
   </div>
 
-  <!-- Comments -->
-  <div id="tab-comments" class="tab-panel">
-    <div class="chat-feed" id="comment-list"><div class="empty-state">Loading…</div></div>
-    <div class="compose">
-      <div class="compose-input-row">
-        <textarea id="compose-text" placeholder="Message…" rows="1" onkeydown="handleComposeKey(event)" oninput="autoGrow(this)"></textarea>
-        <button class="btn-post" id="post-btn" onclick="postComment()">Send</button>
-      </div>
-      <div class="compose-tags">
-        <span class="compose-tags-label">Tag</span>
-        <button class="tag-pill" data-tag="question" onclick="toggleTag('question')">Question</button>
-        <button class="tag-pill" data-tag="feedback" onclick="toggleTag('feedback')">Feedback</button>
-        <button class="tag-pill" data-tag="urgent"   onclick="toggleTag('urgent')">Urgent</button>
-        <button class="tag-pill" data-tag="idea"     onclick="toggleTag('idea')">Idea</button>
-      </div>
-    </div>
-    <div id="admin-tools" style="display:none;margin-top:10px;text-align:right">
-      <button class="btn-copy-claude" onclick="copyForClaude()">Copy for Claude</button>
-    </div>
-  </div>
-
-  <!-- Site notes -->
+  <!-- Website: the first screen. The site, edits to it, and general comments, in that order. -->
   <div id="tab-sitenotes" class="tab-panel">
-    <div class="page-cols">
-    <div class="page-side">
-    <div id="preview-slot"></div>
-    <div class="top-card" id="review-chat-card">
-      <div class="top-card-label">Comments on the website</div>
-      <div id="review-chat"><div class="empty-state" style="padding:4px 0;font-size:13px">Loading…</div></div>
-      <div class="idea-compose">
-        <textarea id="review-chat-input" rows="2" maxlength="5000" placeholder="Overall thoughts…" oninput="autoGrow(this)"></textarea>
-        <button class="btn-save-task" id="review-chat-btn" onclick="postReviewComment()">Comment</button>
-      </div>
-    </div>
-    <div class="top-card" id="review-links-card" style="display:none">
-      <div class="top-card-label">Reviewer link <span class="top-card-sub">sees the website and notes only</span></div>
-      <div id="review-links"></div>
-      <button class="btn-task-comments" id="new-review-btn" style="margin-top:8px" onclick="newReviewLink(null, this)">Make link</button>
-    </div>
-    </div>
-    <div class="page-main">
-    <div class="top-card" id="add-edit-card">
-      <div class="top-card-label">Ask for a change</div>
-      <div class="idea-compose">
-        <textarea id="edit-input" rows="2" placeholder="e.g. Bigger button on the home page" oninput="autoGrow(this)"></textarea>
-        <button class="btn-save-task" id="edit-btn" onclick="addEdit()">Send</button>
-      </div>
-    </div>
-    <div id="sitenotes-list"><div class="empty-state">Loading…</div></div>
-    </div>
-    </div>
-  </div>
-
-  <!-- Updates -->
-  <div id="tab-updates" class="tab-panel">
-    <button class="edits-cta-count client-only" onclick="showTab('plan')">← Overview</button>
-    <div id="updates-list"><div class="empty-state">Loading…</div></div>
-  </div>
-
-  <!-- Plan -->
-  <!-- History: what got done and when, newest first -->
-  <div id="tab-history" class="tab-panel">
-    <div class="history-summary" id="history-summary"></div>
-    <div id="history-list"><div class="empty-state">Loading…</div></div>
-  </div>
-
-  <div id="tab-plan" class="tab-panel active">
-    <div class="page-cols">
-    <div class="page-side">
-    <!-- First thing people see: how to ask for changes to their website -->
-    <div class="top-card edits-cta" id="edits-cta">
-      <div class="top-card-label">Want a change?</div>
+    <div class="home-cols">
+    <section class="home-step home-site" id="site-step">
+      <h2>Your website</h2>
+      <p id="site-hint"></p>
       <div class="site-preview" id="site-preview">
         <div class="pv-bar" aria-hidden="true"><i></i><i></i><i></i><span id="pv-name"></span></div>
         <div class="pv-page" id="pv-page" aria-hidden="true"></div>
         <div class="pv-note" id="pv-note" aria-hidden="true"><small>Sample note</small>Make this bigger</div>
         <a id="edits-cta-open" target="_blank" rel="noopener"></a>
       </div>
-      <p class="edits-cta-text"></p>
-      <button class="edits-cta-count" id="type-change" onclick="typeChange()">Type it instead</button>
+    </section>
+    <div class="home-talk">
+    <section class="home-step">
+      <h2>Edits</h2>
+      <p>Something to change on a page? Write it here.</p>
+      <div class="say">
+        <textarea id="edit-input" rows="1" placeholder="e.g. Make the photo bigger" aria-label="Write an edit" oninput="autoGrow(this)"></textarea>
+        <button id="edit-btn" onclick="addEdit()">Send</button>
+      </div>
+      <div id="sitenotes-list"></div>
+    </section>
+    <section class="home-step" id="general-step">
+      <h2>General comments</h2>
+      <p>Thoughts or questions about the whole website.</p>
+      <div class="chat-feed" id="comment-list"></div>
+      <div class="say">
+        <textarea id="compose-text" placeholder="Write a comment" aria-label="Write a comment" rows="1" onkeydown="handleComposeKey(event)" oninput="autoGrow(this)"></textarea>
+        <button id="post-btn" onclick="postComment()">Send</button>
+      </div>
+    </section>
+    <section class="home-step" id="review-chat-card">
+      <h2 id="review-chat-title">General comments</h2>
+      <p id="review-chat-hint">Thoughts or questions about the whole website.</p>
+      <div id="review-chat"></div>
+      <div class="say">
+        <textarea id="review-chat-input" rows="1" maxlength="5000" placeholder="Write a comment" aria-label="Write a comment" oninput="autoGrow(this)"></textarea>
+        <button id="review-chat-btn" onclick="postReviewComment()">Send</button>
+      </div>
+    </section>
     </div>
+    </div>
+  </div>
+
+  <!-- Updates -->
+  <div id="tab-updates" class="tab-panel">
+    <button class="edits-cta-count" onclick="showTab('plan')">← Plan</button>
+    <div id="updates-list"><div class="empty-state">Loading…</div></div>
+  </div>
+
+  <!-- Plan -->
+  <!-- History: what got done and when, newest first -->
+  <div id="tab-history" class="tab-panel">
+    <button class="edits-cta-count" onclick="showTab('plan')">← Plan</button>
+    <div class="history-summary" id="history-summary"></div>
+    <div id="history-list"><div class="empty-state">Loading…</div></div>
+  </div>
+
+  <div id="tab-plan" class="tab-panel active">
+    <div class="project-progress" id="project-progress" style="display:none"><span class="progress-track"><i></i></span><span id="project-progress-text"></span></div>
+    <div class="page-cols">
+    <div class="page-side">
+    <!-- First thing people see: how to ask for changes to their website -->
     <div class="top-card" id="meetings-card">
       <div class="top-card-label">Meetings</div>
       <div id="meetings-list"><div class="empty-state" style="padding:4px 0;font-size:13px">No meetings scheduled.</div></div>
@@ -903,6 +875,15 @@
         <input id="link-url" placeholder="https://…">
         <button class="btn-save-task" onclick="addLink()">Add link</button>
       </div></details>
+    </div>
+    <div class="top-card" id="review-links-card" style="display:none">
+      <div class="top-card-label">Reviewer link <span class="top-card-sub">sees the website and notes only</span></div>
+      <div id="review-links"></div>
+      <button class="btn-task-comments" id="new-review-btn" onclick="newReviewLink(null, this)">Make link</button>
+    </div>
+    <div class="owner-links" id="admin-tools" style="display:none">
+      <button class="edits-cta-count" onclick="showTab('history')">History →</button>
+      <button class="edits-cta-count btn-copy-claude" onclick="copyForClaude()">Copy for Claude</button>
     </div>
     </div>
     <div class="page-main">
@@ -965,7 +946,7 @@
 </div>
 
 <script>
-  const TABS = ['plan','sitenotes','comments','updates','history'];
+  const TABS = ['sitenotes', 'plan', 'updates', 'history'];
   let currentUser = null;
   let adminToken = null;
   const _fetch = window.fetch.bind(window);
@@ -979,9 +960,8 @@
   };
   let currentProject = null;
   let pollTimer = null;
-  let selectedTag = null;
   let _lastSeenCount = 0;
-  let _activeTab = 'plan';
+  let _activeTab = 'sitenotes';
   // taskComments: { taskId: post[] }
   let taskComments = {};
   // openCommentPanels: Set of task IDs currently expanded
@@ -1310,10 +1290,8 @@
     }
     const reviewer = isReviewer();
     document.getElementById('portal-screen').classList.toggle('reviewer', reviewer);
-    // Clients get the essentials: progress, what is needed from them, changes and messages.
+    // Clients get the essentials: the website, edits, comments, and a plan to read.
     document.getElementById('portal-screen').classList.toggle('client', isClient());
-    const names = isClient() ? { plan: 'Overview', sitenotes: 'Changes', comments: 'Messages' } : { plan: 'Plan', sitenotes: 'Edits & notes', comments: 'Comments' };
-    for (const [tab, name] of Object.entries(names)) document.querySelector(`.tab[data-tab="${tab}"]`).textContent = name;
     document.getElementById('project-label').textContent = reviewer ? 'Website review' : '';
     document.getElementById('project-progress').style.display = 'none';
     stageTasks = {};
@@ -1323,11 +1301,11 @@
     document.getElementById('review-links-card').style.display = isAdmin() ? '' : 'none';
     document.getElementById('project-share').innerHTML = isAdmin() ? shareMenu(currentProject.id) : '';
     loadReviewChat();
-    if (reviewer) { showTab('sitenotes'); pollTimer = setInterval(loadReviewChat, 15000); return; }
+    showTab('sitenotes');
+    if (reviewer) { pollTimer = setInterval(loadReviewChat, 15000); return; }
     loadComments();
     loadHighlights();
     loadLinks();
-    loadSiteNotes();
     loadIdeas();
     renderStagesSkeleton();
     loadPlanTasks();
@@ -1340,12 +1318,12 @@
   // ── Tabs ──────────────────────────────────────────────────────────────────
   function showTab(tab) {
     _activeTab = tab;
-    document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('active', TABS[i] === tab));
+    // Updates and history open from the plan, so the plan stays marked.
+    document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === (tab === 'sitenotes' ? tab : 'plan')));
     TABS.forEach(t => document.getElementById('tab-' + t).classList.toggle('active', t === tab));
-    if (tab === 'comments') clearUnreadBadge();
+    if (tab === 'sitenotes') clearUnreadBadge();
     if (tab === 'sitenotes') loadSiteNotes();
     if (tab === 'history') loadHistory();
-    document.querySelectorAll('.tab')[TABS.indexOf(tab)]?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
   }
 
   // ── History ──────────────────────────────────────────────────────────────
@@ -1401,7 +1379,7 @@
   }
 
   function setUnreadBadge(n) {
-    const tab = document.querySelector('.tab[data-tab="comments"]');
+    const tab = document.querySelector('.tab[data-tab="sitenotes"]');
     if (!tab) return;
     let badge = tab.querySelector('.unread-dot');
     if (!badge) { badge = document.createElement('span'); badge.className = 'unread-dot'; tab.appendChild(badge); }
@@ -1412,14 +1390,6 @@
   function clearUnreadBadge() {
     document.querySelector('.unread-dot')?.remove();
     _lastSeenCount = document.querySelectorAll('.chat-row').length;
-  }
-
-  // ── Comment tags ──────────────────────────────────────────────────────────
-  function toggleTag(tag) {
-    selectedTag = selectedTag === tag ? null : tag;
-    document.querySelectorAll('.tag-pill').forEach(p => {
-      p.className = 'tag-pill' + (selectedTag === p.dataset.tag ? ' selected-' + p.dataset.tag : '');
-    });
   }
 
   // ── Comments tab ──────────────────────────────────────────────────────────
@@ -1439,7 +1409,7 @@
 
   function renderComments(posts) {
     const el = document.getElementById('comment-list');
-    if (!posts.length) { el.innerHTML = '<div class="empty-state">No messages yet. Send the first one.</div>'; return; }
+    if (!posts.length) { el.innerHTML = '<div class="empty-state">No comments yet.</div>'; return; }
     const wasAtBottom = el.scrollHeight - el.scrollTop <= el.clientHeight + 40;
     el.innerHTML = posts.map(p => {
       const mine = p.author_name === currentUser;
@@ -1457,8 +1427,8 @@
       </div>`;
     }).join('');
     if (wasAtBottom) el.scrollTop = el.scrollHeight;
-    // Unread badge: only when Comments tab is not active
-    if (_activeTab !== 'comments') {
+    // Unread badge: only when the Website tab is not open
+    if (_activeTab !== 'sitenotes') {
       const newCount = posts.filter(p => p.author_name !== currentUser).length;
       const unseen = newCount - _lastSeenCount;
       if (unseen > 0) setUnreadBadge(unseen);
@@ -1482,12 +1452,10 @@
       await fetch('/api/posts', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ plan_id: currentProject.id, author_name: currentUser, body: text, kind: 'message', urgency: selectedTag || 'normal' }),
+        body: JSON.stringify({ plan_id: currentProject.id, author_name: currentUser, body: text, kind: 'message', urgency: 'normal' }),
       });
       document.getElementById('compose-text').value = '';
       autoGrow(document.getElementById('compose-text'));
-      selectedTag = null;
-      document.querySelectorAll('.tag-pill').forEach(p => p.className = 'tag-pill');
       await loadComments();
       const feed = document.getElementById('comment-list');
       feed.scrollTop = feed.scrollHeight;
@@ -1609,10 +1577,8 @@
   }
 
   function renderUpdates(posts) {
-    const tab = document.querySelectorAll('#tabs .tab')[TABS.indexOf('updates')];
-    if (tab) tab.style.display = isAdmin() ? '' : 'none';
-    // Clients read the latest update on the overview, and open the earlier ones from there.
-    document.getElementById('all-updates').style.display = isClient() && groupUpdates(posts).length > 1 ? '' : 'none';
+    // The plan shows the latest update; earlier ones open from there.
+    document.getElementById('all-updates').style.display = groupUpdates(posts).length > 1 ? '' : 'none';
     const el = document.getElementById('updates-list');
     if (!posts.length) { el.innerHTML = '<div class="empty-state">No updates yet.</div>'; return; }
     el.innerHTML = groupUpdates(posts).reverse().map(g => `<div class="update-item">
@@ -1798,6 +1764,12 @@
     stageTasks[stageId] = tasks;
     showProgress();
     // Clients only see the 'Waiting on you' card while something is waiting.
+    if (stageId === 'client') {
+      const waiting = tasks.filter(t => t.urgency !== 'done').length;
+      const planTab = document.querySelector('.tab[data-tab="plan"]');
+      planTab.querySelector('.tab-count')?.remove();
+      if (isClient() && waiting) planTab.insertAdjacentHTML('beforeend', `<span class="tab-count">${waiting} for you</span>`);
+    }
     if (stageId === 'client') document.getElementById('client-card').style.display = isAdmin() || tasks.some(t => t.urgency !== 'done') ? '' : 'none';
     const el = document.getElementById(`tasks-${stageId}`);
     const visible = tasks.filter(t =>
@@ -1965,15 +1937,11 @@
 
   // The client's real page, small, with a sample note on it. Tapping anywhere on it opens the page to leave notes.
   function renderSitePreview(href) {
-    const card = document.getElementById('edits-cta');
-    const slot = isReviewer() ? document.getElementById('preview-slot') : document.querySelector('#tab-plan .page-side');
-    if (card.parentElement !== slot) slot.prepend(card);
     const notes = hasNoteMode();
-    document.getElementById('site-preview').style.display = href ? '' : 'none';
+    document.getElementById('site-step').style.display = href ? '' : 'none';
+    document.getElementById('general-step').style.display = isReviewer() ? 'none' : '';
     document.getElementById('pv-note').style.display = notes ? '' : 'none';
-    document.getElementById('type-change').style.display = isReviewer() ? 'none' : '';
-    document.getElementById('type-change').textContent = href ? 'Type it instead' : 'Type a change';
-    document.querySelector('#edits-cta .edits-cta-text').textContent = !href ? '' : notes ? 'Tap your page to pin a note on it.' : 'Tap your page to open it.';
+    document.getElementById('site-hint').textContent = notes ? 'Tap it to open. Then tap “Leave a note” and point at what to change.' : 'Tap it to open.';
     const page = document.getElementById('pv-page');
     if (!href) { page.replaceChildren(); page.dataset.src = ''; return; }
     const link = document.getElementById('edits-cta-open');
@@ -1993,11 +1961,6 @@
   }
   new ResizeObserver(([e]) => e.target.style.setProperty('--s', e.contentRect.width / 1200)).observe(document.getElementById('pv-page'));
 
-  function typeChange() {
-    showTab('sitenotes');
-    document.getElementById('edit-input').focus();
-  }
-
   async function loadSiteNotes() {
     let notesTok = null;
     if (isAdmin()) {
@@ -2010,25 +1973,24 @@
       fetch(`/api/posts?plan_id=${currentProject.id}&kind=sitenote`).then(r => r.json()),
       fetch(`/api/posts?plan_id=${currentProject.id}&kind=message`).then(r => r.json()),
     ]);
-    const openCount = notes.filter(n => n.urgency !== 'done').length;
-    const tab = document.querySelector('.tab[data-tab="sitenotes"]');
-    tab.querySelector('.tab-count')?.remove();
-    if (openCount) tab.insertAdjacentHTML('beforeend', `<span class="tab-count" aria-label="${openCount} waiting">${openCount}</span>`);
     const el = document.getElementById('sitenotes-list');
-    if (!notes.length) { el.innerHTML = '<div class="empty-state">No notes on the website yet.</div>'; return; }
-    el.innerHTML = notes.slice().reverse().map(n => {
+    const row = n => {
       let d = {}; try { d = JSON.parse(n.body); } catch {}
       const replies = msgs.filter(m => m.task_id === n.id);
       const done = n.urgency === 'done';
       return `<div class="task-row${done ? ' done' : ''}" style="padding:12px 14px">
         <div class="tc-meta"><span class="tc-name">${esc(n.author_name)}</span><span class="tc-time">${fmt(n.created_at)}${d.path ? ' · ' + esc(d.path) : ''}</span>
-          ${done ? '<span class="tag-badge tag-idea">resolved</span>' : ''}
           ${d.url ? `<a class="btn-task-comments" style="margin-left:auto;text-decoration:none" target="_blank" rel="noopener" href="${esc(noteModeUrl(d.url, n.id))}">View ↗</a>` : '<span style="margin-left:auto"></span>'}
           ${(isAdmin() || n.author_name === currentUser) ? `<button class="tc-del" onclick="deleteSiteNote('${n.id}')" title="Delete">✕</button>` : ''}</div>
         <div class="tc-body" style="margin-top:4px">${linkify(d.text || '')}</div>
         ${replies.map(r => `<div style="margin:8px 0 0 14px;font-size:13px"><b>${esc(r.author_name)}</b> <span class="tc-time">${fmt(r.created_at)}</span><div class="tc-body">${linkify(r.body)}</div></div>`).join('')}
       </div>`;
-    }).join('');
+    };
+    const newest = notes.slice().reverse();
+    const done = newest.filter(n => n.urgency === 'done');
+    const wasOpen = el.querySelector('.edits-done')?.open;
+    el.innerHTML = newest.filter(n => n.urgency !== 'done').map(row).join('') +
+      (done.length ? `<details class="edits-done"${wasOpen ? ' open' : ''}><summary>${done.length} done</summary>${done.map(row).join('')}</details>` : '');
   }
 
   async function addEdit() {
@@ -2293,8 +2255,10 @@
     try {
       const r = await fetch(`/api/posts?plan_id=${currentProject.id}&kind=message&task_id=review`);
       const msgs = r.ok ? await r.json() : [];
-      // Clients have Messages for this, so they only see it once a reviewer has written something.
-      document.getElementById('review-chat-card').style.display = isClient() && !msgs.length ? 'none' : '';
+      // The team has General comments for this, so it only shows once a reviewer has written something.
+      document.getElementById('review-chat-card').style.display = !isReviewer() && !msgs.length ? 'none' : '';
+      document.getElementById('review-chat-title').textContent = isReviewer() ? 'General comments' : 'From reviewers';
+      document.getElementById('review-chat-hint').textContent = isReviewer() ? 'Thoughts or questions about the whole website.' : 'People with the reviewer link see this.';
       el.innerHTML = msgs.length ? msgs.map(m => `<div class="review-msg">
           <div class="review-msg-meta"><b>${esc(m.author_name)}</b><span>${esc(fmt(m.created_at))}</span>${m.author_name === currentUser || isAdmin() ? `<button class="chat-del" style="margin-left:auto" onclick="deleteReviewComment('${esc(m.id)}')" title="Delete">✕</button>` : ''}</div>
           <div class="review-msg-body">${linkify(m.body)}</div></div>`).join('')
