@@ -205,8 +205,10 @@ Spam and floods: only this site's own pages can post, a hidden field catches sim
 
 ## Review links (two levels of access)
 
-- **Collaborators** open a project with its project code or invite link. They see everything: plan,
-  progress, edits and notes, comments, updates, history and meetings.
+- **Collaborators** open a project with its project code or invite link. They see the essentials:
+  **Overview** (progress, what is waiting on them, the plan to read, meetings, the latest update and links),
+  **Changes** and **Messages**. They tick off only their own items. Ideas, history, item requests and message
+  tags are only on the owner's screen; this is a simpler view, not a permission, so the API still allows them.
 - **Reviewers** open a project with a review link (code `R-XXXX-XXXX-XXXX`). They see only the website and
   the **Edits & notes** tab. They can pin notes on the website, add edits, reply to notes, and comment in
   **Comments on the website** (messages with task_id `review`, which the whole project team also sees). The API

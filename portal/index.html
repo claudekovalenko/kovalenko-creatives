@@ -465,6 +465,7 @@
       #edits-cta, #pin-card { order: 1; }
       #client-card, #add-edit-card { order: 2; }
       #meetings-card, #sitenotes-list { order: 3; }
+      .client #client-card { order: 0; }
       #stages-container { order: 4; }
       #sitenotes-list { margin-bottom: 24px; }
       .plan-extra { order: 5; }
@@ -548,7 +549,9 @@
       .tab { padding: 0; font-size: 13px; }
       .task-top { row-gap: 8px; }
       .task-top .task-label { flex-basis: calc(100% - 40px); }
-      .task-cb + .task-label + * { margin-left: 32px; }
+      .task-cb + .task-label + *, .task-mark + .task-label + * { margin-left: 32px; }
+      .client .tabs { justify-content: flex-start; gap: 26px; }
+      .client .tab { font-size: 15px; }
       .task-top .task-date { flex-basis: calc(100% - 32px); }
       .task-top .task-date + * { margin-left: 32px; }
     }
@@ -598,6 +601,17 @@
     .history-item { margin-left: 3px; padding: 7px 0; font-size: 15px; }
     .history-item b { font-weight: 600; }
     .history-item.h-update .history-dot { background: var(--text); }
+
+    .client-only { display: none; }
+    .client .client-only { display: inline-block; margin: 0 0 12px; }
+    .client .tab[data-tab="updates"], .client .tab[data-tab="history"], .client #ideas-card, .client .add-task-row, .client .compose-tags, .client .assign-badge { display: none; }
+    .task-mark { flex-shrink: 0; width: 20px; height: 20px; border: 2px solid #4b535d; border-radius: 50%; }
+    .task-mark.on { border-color: var(--accent); background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%230b0f14' stroke-width='2.4'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E") center / 14px no-repeat; }
+    .code-box { margin-top: 28px; font-size: 14px; }
+    .code-box > summary, .req-extra > summary { min-height: 32px; color: var(--accent); cursor: pointer; }
+    .code-box input { flex: 1; font-family: var(--mono); letter-spacing: .05em; }
+    .req-extra { font-size: 14px; }
+    .req-extra .req-row { margin-top: 10px; }
 
     .login-box { padding: 36px 32px; border-radius: 18px; }
     .login-box h1 { margin-bottom: 8px; font-size: 26px; letter-spacing: -0.03em; }
@@ -681,10 +695,10 @@
           <label class="req-field">Client's email (optional)<input id="req-email" type="email" maxlength="254"></label>
         </div>
         <label class="req-field"><span id="req-details-label">What do you need, and why now?</span><textarea id="req-details" rows="5" maxlength="5000" placeholder="What should it do, and who is it for?"></textarea></label>
-        <div class="req-row req-new-only">
-          <label class="req-field">When would you like it? (optional)<input id="req-timeline" type="text" maxlength="200" placeholder="e.g. before Easter"></label>
-          <label class="req-field">Budget (optional)<select id="req-budget"><option value="not-sure">Not sure yet</option><option value="under-3k">Under $3,000</option><option value="3k-8k">$3,000 – $8,000</option><option value="8k-20k">$8,000 – $20,000</option><option value="20k-plus">Over $20,000</option></select></label>
-        </div>
+        <details class="req-extra req-new-only"><summary>Timeline and budget (optional)</summary><div class="req-row">
+          <label class="req-field">When would you like it?<input id="req-timeline" type="text" maxlength="200" placeholder="e.g. before Easter"></label>
+          <label class="req-field">Budget<select id="req-budget"><option value="not-sure">Not sure yet</option><option value="under-3k">Under $3,000</option><option value="3k-8k">$3,000 – $8,000</option><option value="8k-20k">$8,000 – $20,000</option><option value="20k-plus">Over $20,000</option></select></label>
+        </div></details>
         <button class="btn-save-task" id="req-send" onclick="sendRequest()">Send request</button>
         <div class="error-msg" id="req-error"></div>
       </div>
@@ -695,15 +709,14 @@
   </div>
   <div id="my-requests"></div>
 
-  <div class="dash-section">Have a project code?</div>
-  <div class="top-card">
-    <p class="card-text">Enter the code Ivan sent you. You only need to do this once.</p>
-    <div class="idea-compose" style="margin-top:0">
-      <input id="member-code" type="text" placeholder="Project code" autocomplete="off" style="flex:1;font-family:var(--mono);letter-spacing:.05em" onkeydown="if(event.key==='Enter')addMemberProject()">
-      <button class="btn-save-task" id="member-code-btn" onclick="addMemberProject()">Add project</button>
+  <details class="code-box" id="code-box">
+    <summary>Add a project with a code</summary>
+    <div class="idea-compose">
+      <input id="member-code" type="text" placeholder="Project code" aria-label="Project code" autocomplete="off" onkeydown="if(event.key==='Enter')addMemberProject()">
+      <button class="btn-save-task" id="member-code-btn" onclick="addMemberProject()">Add</button>
     </div>
     <div class="error-msg" id="member-error"></div>
-  </div>
+  </details>
 </div>
 
 <div id="projects-screen" style="display:none" class="dash">
@@ -741,11 +754,11 @@
   </div>
 
   <div class="tabs" id="tabs">
-    <button class="tab active" onclick="showTab('plan')">Plan</button>
-    <button class="tab" onclick="showTab('sitenotes')">Edits &amp; notes</button>
-    <button class="tab" onclick="showTab('comments')">Comments</button>
-    <button class="tab" onclick="showTab('updates')">Updates</button>
-    <button class="tab" onclick="showTab('history')">History</button>
+    <button class="tab active" data-tab="plan" onclick="showTab('plan')">Plan</button>
+    <button class="tab" data-tab="sitenotes" onclick="showTab('sitenotes')">Edits &amp; notes</button>
+    <button class="tab" data-tab="comments" onclick="showTab('comments')">Comments</button>
+    <button class="tab" data-tab="updates" onclick="showTab('updates')">Updates</button>
+    <button class="tab" data-tab="history" onclick="showTab('history')">History</button>
   </div>
 
   <!-- Comments -->
@@ -794,10 +807,10 @@
     </div>
     <div class="page-main">
     <div class="top-card" id="add-edit-card">
-      <div class="top-card-label">Add an edit</div>
+      <div class="top-card-label">Ask for a change</div>
       <div class="idea-compose">
         <textarea id="edit-input" rows="2" placeholder="e.g. Bigger button on the home page" oninput="autoGrow(this)"></textarea>
-        <button class="btn-save-task" id="edit-btn" onclick="addEdit()">Add edit</button>
+        <button class="btn-save-task" id="edit-btn" onclick="addEdit()">Send</button>
       </div>
     </div>
     <div id="sitenotes-list"><div class="empty-state">Loading…</div></div>
@@ -807,6 +820,7 @@
 
   <!-- Updates -->
   <div id="tab-updates" class="tab-panel">
+    <button class="edits-cta-count client-only" onclick="showTab('plan')">← Overview</button>
     <div id="updates-list"><div class="empty-state">Loading…</div></div>
   </div>
 
@@ -827,7 +841,7 @@
       <a class="btn-cta" id="edits-cta-open" target="_blank" rel="noopener">Open website ↗</a>
       <div class="idea-compose edits-cta-compose">
         <textarea id="quick-edit-input" rows="2" placeholder="e.g. Change the footer phone number" oninput="autoGrow(this)"></textarea>
-        <button class="btn-save-task" id="quick-edit-btn" onclick="addEdit('quick-edit-input', 'quick-edit-btn')">Add edit</button>
+        <button class="btn-save-task" id="quick-edit-btn" onclick="addEdit('quick-edit-input', 'quick-edit-btn')">Send</button>
       </div>
       <button class="edits-cta-count" id="edits-cta-count" onclick="showTab('sitenotes')" style="display:none"></button>
     </div>
@@ -851,6 +865,7 @@
     <div class="top-card highlight" id="highlights-card">
       <div class="top-card-label">Latest update <span id="highlights-week" class="top-card-sub"></span></div>
       <ul class="update-items" id="highlights-list"><li>Loading…</li></ul>
+      <button class="edits-cta-count" id="all-updates" onclick="showTab('updates')" style="display:none">All updates →</button>
     </div>
     <div class="top-card" id="links-card">
       <div class="top-card-label">Project links</div>
@@ -1266,6 +1281,10 @@
     }
     const reviewer = isReviewer();
     document.getElementById('portal-screen').classList.toggle('reviewer', reviewer);
+    // Clients get the essentials: progress, what is needed from them, changes and messages.
+    document.getElementById('portal-screen').classList.toggle('client', isClient());
+    const names = isClient() ? { plan: 'Overview', sitenotes: 'Changes', comments: 'Messages' } : { plan: 'Plan', sitenotes: 'Edits & notes', comments: 'Comments' };
+    for (const [tab, name] of Object.entries(names)) document.querySelector(`.tab[data-tab="${tab}"]`).textContent = name;
     document.getElementById('project-label').textContent = reviewer ? 'Website review' : '';
     document.getElementById('project-progress').style.display = 'none';
     stageTasks = {};
@@ -1353,7 +1372,7 @@
   }
 
   function setUnreadBadge(n) {
-    const tab = [...document.querySelectorAll('.tab')].find(t => t.textContent.trim().startsWith('Comments'));
+    const tab = document.querySelector('.tab[data-tab="comments"]');
     if (!tab) return;
     let badge = tab.querySelector('.unread-dot');
     if (!badge) { badge = document.createElement('span'); badge.className = 'unread-dot'; tab.appendChild(badge); }
@@ -1562,7 +1581,9 @@
 
   function renderUpdates(posts) {
     const tab = document.querySelectorAll('#tabs .tab')[TABS.indexOf('updates')];
-    if (tab) tab.style.display = posts.length || isAdmin() ? '' : 'none';
+    if (tab) tab.style.display = isAdmin() ? '' : 'none';
+    // Clients read the latest update on the overview, and open the earlier ones from there.
+    document.getElementById('all-updates').style.display = isClient() && groupUpdates(posts).length > 1 ? '' : 'none';
     const el = document.getElementById('updates-list');
     if (!posts.length) { el.innerHTML = '<div class="empty-state">No updates yet.</div>'; return; }
     el.innerHTML = groupUpdates(posts).reverse().map(g => `<div class="update-item">
@@ -1634,8 +1655,6 @@
       }
     }
     renderTasks('client', allTasks.filter(t => t.task_id === 'client'));
-    // Clients only see the 'Waiting on you' card when there is something in it.
-    document.getElementById('client-card').style.display = isAdmin() || allTasks.some(t => t.task_id === 'client') ? '' : 'none';
 
     // Also fetch all task-level comments
     const msgRes = await fetch(`/api/posts?plan_id=${currentProject.id}&kind=message`);
@@ -1656,6 +1675,7 @@
   }
 
   function isAdmin() { return !!adminToken; }
+  const isClient = () => !isAdmin() && !isReviewer();
   const isReviewer = () => !isAdmin() && currentProject?.role === 'reviewer';
 
   function getDefaultSection(taskId) {
@@ -1678,6 +1698,23 @@
     const assignBadge = data.assignee === 'client' ? '<span class="assign-badge assign-client">Client</span>'
                       : data.assignee === 'ivan'   ? '<span class="assign-badge assign-ivan">Ivan</span>'
                       : '';
+    // Clients tick off only what is needed from them; the rest of the plan is there to read.
+    if (isClient() && stageId !== 'client' && !pending) {
+      return `<div class="task-row${done ? ' done' : ''}" id="task-row-${t.id}">
+        <div class="task-top">
+          <span class="task-mark${done ? ' on' : ''}" role="img" aria-label="${done ? 'Done' : 'Not done yet'}"></span>
+          <span class="task-label${done ? ' done-text' : ''}">${esc(data.text)}</span>
+          ${done && data.date ? `<span class="task-date">${esc(data.date)}</span>` : ''}
+          ${comments.length ? `<button class="btn-task-comments has-comments" onclick="toggleTaskComments('${t.id}', '${currentProject.id}')">${esc(commentLabel)}</button>` : ''}
+        </div>
+        <div class="task-comments${isOpen ? ' open' : ''}" id="tc-${t.id}">
+          <div class="task-comment-list" id="tc-list-${t.id}">${renderTaskComments(t.id)}</div>
+          <div class="task-compose">
+            <input placeholder="Reply…" aria-label="Reply" id="tc-input-${t.id}" onkeydown="if(event.key==='Enter')postTaskComment('${t.id}')">
+            <button onclick="postTaskComment('${t.id}')">Post</button>
+          </div>
+        </div></div>`;
+    }
     if (pending) {
       const controls = isAdmin()
         ? `<button class="btn-approve" onclick="approveTask('${t.id}','${stageId}')">Approve</button>
@@ -1731,6 +1768,8 @@
   function renderTasks(stageId, tasks) {
     stageTasks[stageId] = tasks;
     showProgress();
+    // Clients only see the 'Waiting on you' card while something is waiting.
+    if (stageId === 'client') document.getElementById('client-card').style.display = isAdmin() || tasks.some(t => t.urgency !== 'done') ? '' : 'none';
     const el = document.getElementById(`tasks-${stageId}`);
     const visible = tasks.filter(t =>
       t.urgency !== 'pending' || isAdmin() || t.author_name === currentUser
@@ -1926,7 +1965,7 @@
     const openCount = notes.filter(n => n.urgency !== 'done').length;
     const countEl = document.getElementById('edits-cta-count');
     countEl.style.display = notes.length ? '' : 'none';
-    countEl.textContent = openCount ? `${openCount} edit${openCount === 1 ? '' : 's'} waiting · see all →` : 'All edits done · see the list →';
+    countEl.textContent = openCount ? `${openCount} change${openCount === 1 ? '' : 's'} waiting · see all →` : 'All changes done · see the list →';
     const el = document.getElementById('sitenotes-list');
     if (!notes.length) { el.innerHTML = '<div class="empty-state">No notes on the website yet.</div>'; return; }
     el.innerHTML = notes.slice().reverse().map(n => {
@@ -2211,6 +2250,8 @@
     try {
       const r = await fetch(`/api/posts?plan_id=${currentProject.id}&kind=message&task_id=review`);
       const msgs = r.ok ? await r.json() : [];
+      // Clients have Messages for this, so they only see it once a reviewer has written something.
+      document.getElementById('review-chat-card').style.display = isClient() && !msgs.length ? 'none' : '';
       el.innerHTML = msgs.length ? msgs.map(m => `<div class="review-msg">
           <div class="review-msg-meta"><b>${esc(m.author_name)}</b><span>${esc(fmt(m.created_at))}</span>${m.author_name === currentUser || isAdmin() ? `<button class="chat-del" style="margin-left:auto" onclick="deleteReviewComment('${esc(m.id)}')" title="Delete">✕</button>` : ''}</div>
           <div class="review-msg-body">${linkify(m.body)}</div></div>`).join('')
@@ -2388,7 +2429,9 @@
   async function loadMyRequests() {
     const el = document.getElementById('my-requests');
     const r = await _fetch('/api/requests').catch(() => null);
-    const { requests = [] } = r && r.ok ? await r.json() : {};
+    const all = r && r.ok ? (await r.json()).requests || [] : [];
+    // An accepted request is a project in the list above, so it doesn't need a second place.
+    const requests = all.filter(q => !(q.status === 'accepted' && member.projects.some(p => p.id === q.plan_id)));
     el.innerHTML = requests.length ? '<div class="dash-section">Your requests</div>' + requests.map(q => `<div class="req-item">
         <div class="req-item-top"><b>${esc(q.org)} · ${esc(KIND_LABELS[q.template] || '')}</b><span class="req-status ${esc(q.status)}">${esc(STATUS_LABELS[q.status] || q.status)}</span></div>
         <div class="req-details">${esc(q.details.length > 280 ? q.details.slice(0, 280) + '…' : q.details)}</div>
@@ -2498,6 +2541,7 @@
       : '<div class="empty-state" style="padding:16px">No projects yet. Start one below, or add one with a project code.</div>';
     setUpRequestForm(member.projects.filter(p => p.role !== 'reviewer'));
     if (!member.projects.length) document.getElementById('request-box').open = true;
+    if (!member.projects.length || _codeParam) document.getElementById('code-box').open = true;
     loadMyRequests();
     if (_codeParam && !member.projects.some(p => p.code === _codeParam.toUpperCase())) {
       document.getElementById('member-code').value = _codeParam;
