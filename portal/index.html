@@ -147,11 +147,7 @@
     .scope-list li { font-size: 14px; line-height: 1.55; padding: 3px 0 3px 20px; position: relative; }
     .scope-list li::before { content: '○'; position: absolute; left: 2px; color: var(--accent); font-size: 11px; top: 5px; }
     .task-date { font-size: 11px; font-family: var(--mono); color: var(--muted); flex-shrink: 0; }
-    .top-card.edits-cta { border-color: var(--accent); }
     .edits-cta-text { font-size: 14px; line-height: 1.6; margin: 0 0 12px; }
-    .btn-cta { display: inline-flex; align-items: center; min-height: 44px; padding: 10px 16px; border-radius: 8px; background: var(--accent); color: #0b0f14; font-weight: 600; font-size: 14px; text-decoration: none; }
-    .btn-cta:hover { opacity: .9; }
-    .edits-cta-compose { margin-top: 12px; }
     .edits-cta-count { margin-top: 10px; background: none; border: 0; padding: 4px 0; color: var(--accent); font: inherit; font-size: 13px; cursor: pointer; }
     .request-card details > summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; }
     .request-card details > summary::-webkit-details-marker { display: none; }
@@ -215,8 +211,6 @@
     .meeting-grid input, .meeting-grid textarea { min-width: 0; background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 9px 10px; border-radius: 8px; font: inherit; font-size: 14px; color-scheme: dark; }
     .meeting-wide { grid-column: 1 / -1; }
     .meeting-check { display: flex; gap: 8px; align-items: center; font-size: 13px; margin: 4px 0 10px; }
-    .btn-finish { flex-shrink: 0; border: 1px solid var(--accent); background: var(--accent); color: #0b0f14; border-radius: 6px; padding: 4px 10px; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; min-height: 30px; }
-    .btn-finish.is-done { background: transparent; color: var(--muted); border-color: var(--border); font-weight: 500; }
     .history-summary { font-size: 14px; color: var(--muted); margin: 4px 0 14px; }
     .history-summary b { color: inherit; }
     .history-day { font-size: 12px; font-family: var(--mono); color: var(--muted); margin: 18px 0 6px; text-transform: uppercase; letter-spacing: .04em; }
@@ -462,7 +456,7 @@
       .page-side, .page-main { display: contents; }
       .page-main > *, .page-side > * { order: 6; min-width: 0; }
       .plan-logo { order: 0; }
-      #edits-cta, #pin-card { order: 1; }
+      #edits-cta, #preview-slot { order: 1; }
       #client-card, #add-edit-card { order: 2; }
       #meetings-card, #sitenotes-list { order: 3; }
       .client #client-card { order: 0; }
@@ -477,7 +471,6 @@
     }
 
     .top-card, .top-card.highlight, .top-card.waiting, .top-card.ideas, .update-item { border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 16px; }
-    .top-card.edits-cta { border-color: rgb(79 209 161 / .4); }
     .top-card-label, .top-card.waiting .top-card-label, .top-card.ideas .top-card-label { margin-bottom: 10px; font-family: inherit; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; text-transform: none; color: var(--text); }
     .top-card-sub { margin-left: 4px; font-size: 13px; font-weight: 400; }
     .card-text, .edits-cta-text { margin: 0 0 12px; font-size: 14px; line-height: 1.5; color: var(--muted); }
@@ -503,17 +496,15 @@
     #tab-plan .btn-save-task:hover, #tab-sitenotes .btn-save-task:hover { background: var(--accent); color: #0b0f14; }
     .page-side .idea-compose { flex-direction: column; }
     .page-side .idea-compose .btn-save-task { align-self: stretch; }
-    .btn-cta { justify-content: center; border-radius: 10px; }
-    .page-side .btn-cta { width: 100%; }
     .edits-cta-count { min-height: 32px; margin-top: 6px; }
     .page-side .link-add input { flex-basis: 100%; }
     .page-side .link-add .btn-save-task { flex: 1; }
     .link-pill { max-width: 100%; padding: 8px 14px; overflow-wrap: anywhere; }
     .page-side .link-pill { margin: 0 6px 8px 0; }
 
-    .btn-task-comments, .btn-finish, .btn-finish.is-done, .btn-approve, .btn-reject, .btn-copy-claude { min-height: 32px; padding: 0 11px; border: 1px solid var(--border); border-radius: 8px; background: none; color: var(--muted); font-family: inherit; font-size: 12.5px; font-weight: 500; letter-spacing: 0; }
+    .btn-task-comments, .btn-approve, .btn-reject, .btn-copy-claude { min-height: 32px; padding: 0 11px; border: 1px solid var(--border); border-radius: 8px; background: none; color: var(--muted); font-family: inherit; font-size: 12.5px; font-weight: 500; letter-spacing: 0; }
     a.btn-task-comments { display: inline-flex; align-items: center; }
-    .btn-finish:hover, .btn-task-comments:hover, .btn-copy-claude:hover { border-color: var(--muted); background: none; color: var(--text); }
+    .btn-task-comments:hover, .btn-copy-claude:hover { border-color: var(--muted); background: none; color: var(--text); }
     .btn-task-comments.has-comments { border-color: var(--border); color: var(--accent); }
     .btn-approve { border-color: transparent; background: var(--accent); color: #0b0f14; }
     .btn-reject:hover { border-color: var(--danger); background: none; color: var(--danger); }
@@ -601,6 +592,46 @@
     .history-item { margin-left: 3px; padding: 7px 0; font-size: 15px; }
     .history-item b { font-weight: 600; }
     .history-item.h-update .history-dot { background: var(--text); }
+
+    /* One rule for buttons: a box has one main thing to press, and everything else is plain text. */
+    .site-preview { position: relative; overflow: hidden; border: 1px solid var(--border); border-radius: 12px; background: var(--bg); transition: border-color .15s; }
+    .site-preview:hover, .site-preview:focus-within { border-color: var(--accent); }
+    .site-preview > a { position: absolute; inset: 0; z-index: 2; border-radius: 12px; }
+    .pv-bar { display: flex; align-items: center; gap: 5px; height: 28px; padding: 0 10px; border-bottom: 1px solid var(--border); font-size: 11px; color: var(--muted); }
+    .pv-bar i { width: 7px; height: 7px; border-radius: 50%; background: #4b535d; }
+    .pv-bar span { margin-left: 6px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .pv-page { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: #1d232b; }
+    .pv-page iframe { position: absolute; top: 0; left: 0; width: 1200px; height: 750px; border: 0; transform: scale(var(--s, .25)); transform-origin: 0 0; pointer-events: none; }
+    .pv-note { position: absolute; right: 12px; bottom: 12px; z-index: 1; padding: 7px 11px 8px; border-radius: 12px 12px 3px 12px; background: #fff; color: #0e1116; font-size: 12.5px; font-weight: 500; line-height: 1.35; box-shadow: 0 6px 20px rgb(0 0 0 / .35); }
+    .pv-note small { display: block; font-size: 10.5px; font-weight: 400; color: #5b6470; }
+    #edits-cta .edits-cta-text { margin: 12px 0 0; }
+    #edits-cta .edits-cta-text:empty { display: none; }
+    #type-change { margin-top: 0; }
+    .tab-count { margin-left: 6px; font-size: 12px; color: var(--muted); }
+
+    .header .btn-sm, #tab-plan .btn-task-comments, #tab-sitenotes .btn-task-comments, .btn-reject { border-color: transparent; background: none; }
+    .header .btn-sm { padding: 0 6px; font-size: 13px; }
+    #tab-plan .btn-task-comments { min-width: 36px; padding: 0 6px; }
+    .btn-approve, .btn-approve:hover { background: rgb(79 209 161 / .14); color: var(--accent); }
+    #tab-plan .assign-badge { padding: 0; background: none; }
+    .meeting-actions { gap: 4px; }
+    .meeting-join { min-height: 32px; padding: 0 8px 0 0; background: none; color: var(--accent); }
+    #tab-plan .link-pill { display: flex; justify-content: space-between; margin: 0; padding: 9px 0; border: 0; border-radius: 0; background: none; font-size: 14px; }
+    .meeting-form > summary { list-style: none; min-height: 32px; line-height: 32px; }
+    .meeting-form > summary::-webkit-details-marker { display: none; }
+    .btn-add-task-open { width: auto; min-height: 40px; padding: 0 2px; border: 0; color: var(--accent); text-align: left; }
+    .btn-remove { min-height: 32px; margin-top: 8px; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: 13px; cursor: pointer; }
+    .btn-remove:hover { color: var(--danger); }
+    .task-cb { appearance: none; position: relative; margin: 0; border: 2px solid var(--muted); border-radius: 50%; background: none; }
+    .task-cb::before { content: ''; position: absolute; inset: -12px -8px; }
+    .task-cb:hover { border-color: var(--accent); }
+    .task-cb:disabled { border-style: dashed; cursor: default; }
+    .task-cb:checked { border-color: var(--accent); background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%230b0f14' stroke-width='2.4'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E") center / 14px no-repeat; }
+    @media (max-width: 600px) {
+      #tab-plan .task-top:not(:has(.pending-badge, .task-date)) { flex-wrap: nowrap; }
+      #tab-plan .task-top:not(:has(.pending-badge, .task-date)) > .task-label { flex-basis: 0; }
+      #tab-plan .task-top:not(:has(.pending-badge, .task-date)) > .task-label + * { margin-left: 0; }
+    }
 
     .client-only { display: none; }
     .client .client-only { display: inline-block; margin: 0 0 12px; }
@@ -786,11 +817,7 @@
   <div id="tab-sitenotes" class="tab-panel">
     <div class="page-cols">
     <div class="page-side">
-    <div class="top-card" id="pin-card">
-      <div class="top-card-label">Pin notes on the website</div>
-      <p class="card-text">Open the site, tap <b>Leave a note</b>, then tap where the change goes.</p>
-      <a class="link-pill" id="sitenotes-open" target="_blank" rel="noopener">Open website ↗</a>
-    </div>
+    <div id="preview-slot"></div>
     <div class="top-card" id="review-chat-card">
       <div class="top-card-label">Comments on the website</div>
       <div id="review-chat"><div class="empty-state" style="padding:4px 0;font-size:13px">Loading…</div></div>
@@ -836,20 +863,21 @@
     <div class="page-side">
     <!-- First thing people see: how to ask for changes to their website -->
     <div class="top-card edits-cta" id="edits-cta">
-      <div class="top-card-label">Want a change on your website?</div>
-      <p class="edits-cta-text"></p>
-      <a class="btn-cta" id="edits-cta-open" target="_blank" rel="noopener">Open website ↗</a>
-      <div class="idea-compose edits-cta-compose">
-        <textarea id="quick-edit-input" rows="2" placeholder="e.g. Change the footer phone number" oninput="autoGrow(this)"></textarea>
-        <button class="btn-save-task" id="quick-edit-btn" onclick="addEdit('quick-edit-input', 'quick-edit-btn')">Send</button>
+      <div class="top-card-label">Want a change?</div>
+      <div class="site-preview" id="site-preview">
+        <div class="pv-bar" aria-hidden="true"><i></i><i></i><i></i><span id="pv-name"></span></div>
+        <div class="pv-page" id="pv-page" aria-hidden="true"></div>
+        <div class="pv-note" id="pv-note" aria-hidden="true"><small>Sample note</small>Make this bigger</div>
+        <a id="edits-cta-open" target="_blank" rel="noopener"></a>
       </div>
-      <button class="edits-cta-count" id="edits-cta-count" onclick="showTab('sitenotes')" style="display:none"></button>
+      <p class="edits-cta-text"></p>
+      <button class="edits-cta-count" id="type-change" onclick="typeChange()">Type it instead</button>
     </div>
     <div class="top-card" id="meetings-card">
       <div class="top-card-label">Meetings</div>
       <div id="meetings-list"><div class="empty-state" style="padding:4px 0;font-size:13px">No meetings scheduled.</div></div>
       <details id="meeting-admin" class="meeting-form" style="display:none">
-        <summary>Add a meeting</summary>
+        <summary>+ Add a meeting</summary>
         <div class="meeting-grid">
           <label>Title<input id="mt-title" type="text" maxlength="120" placeholder="Website check-in"></label>
           <label>Date and time (your time)<input id="mt-start" type="datetime-local"></label>
@@ -870,11 +898,11 @@
     <div class="top-card" id="links-card">
       <div class="top-card-label">Project links</div>
       <div id="links-list"></div>
-      <div id="links-admin" style="display:none" class="link-add">
+      <details id="links-admin" style="display:none" class="meeting-form"><summary>+ Add a link</summary><div class="link-add">
         <input id="link-label" placeholder="Label, e.g. Live preview">
         <input id="link-url" placeholder="https://…">
         <button class="btn-save-task" onclick="addLink()">Add link</button>
-      </div>
+      </div></details>
     </div>
     </div>
     <div class="page-main">
@@ -925,10 +953,11 @@
     <div class="top-card ideas" id="ideas-card">
       <div class="top-card-label">Ideas</div>
       <div id="ideas-list"><div class="empty-state" style="padding:12px 0">Loading…</div></div>
+      <details class="meeting-form"><summary>+ Add an idea</summary>
       <div class="idea-compose">
         <textarea id="idea-input" rows="2" placeholder="Share a thought or idea…" oninput="autoGrow(this)"></textarea>
         <button class="btn-save-task" onclick="postIdea()" id="idea-btn">Add idea</button>
-      </div>
+      </div></details>
     </div>
     </div>
     </div>
@@ -1276,7 +1305,7 @@
     document.getElementById('member-screen').style.display = 'none';
     if (isAdmin()) {
       document.getElementById('admin-tools').style.display = 'block';
-      document.getElementById('links-admin').style.display = 'flex';
+      document.getElementById('links-admin').style.display = '';
       document.getElementById('add-row-client').style.display = '';
     }
     const reviewer = isReviewer();
@@ -1688,12 +1717,14 @@
     return 'extra';
   }
 
+  const notesLabel = n => n ? `${n} note${n === 1 ? '' : 's'}` : '⋯';
+
   function renderTaskRow(t, stageId) {
     const data = parseTask(t.body);
     const pending = t.urgency === 'pending';
     const done = t.urgency === 'done';
     const comments = taskComments[t.id] || [];
-    const commentLabel = comments.length ? `${comments.length} note${comments.length === 1 ? '' : 's'}` : 'Note';
+    const commentLabel = notesLabel(comments.length);
     const isOpen = openPanels.has(t.id);
     const assignBadge = data.assignee === 'client' ? '<span class="assign-badge assign-client">Client</span>'
                       : data.assignee === 'ivan'   ? '<span class="assign-badge assign-ivan">Ivan</span>'
@@ -1718,8 +1749,7 @@
     if (pending) {
       const controls = isAdmin()
         ? `<button class="btn-approve" onclick="approveTask('${t.id}','${stageId}')">Approve</button>
-           <button class="btn-reject"  onclick="rejectTask('${t.id}','${stageId}')">Reject</button>
-           <button class="btn-task-delete" onclick="deleteTask('${t.id}','${stageId}')" title="Delete">✕</button>`
+           <button class="btn-reject"  onclick="rejectTask('${t.id}','${stageId}')">Reject</button>`
         : `<button class="btn-task-delete" onclick="deleteTask('${t.id}','${stageId}')" title="Cancel">✕</button>`;
       return `<div class="task-row pending" id="task-row-${t.id}">
         <div class="task-top">
@@ -1731,12 +1761,10 @@
     return `<div class="task-row${done ? ' done' : ''}" id="task-row-${t.id}">
       <div class="task-top">
         <input type="checkbox" class="task-cb" aria-label="${esc(data.text)}" ${done ? 'checked' : ''} onchange="toggleTask('${t.id}', this.checked)">
-        <span class="task-label${done ? ' done-text' : ''}">${esc(data.text)}</span>
+        <span class="task-label${done ? ' done-text' : ''}" onclick="toggleTaskComments('${t.id}', '${currentProject.id}')">${esc(data.text)}</span>
         ${done && data.date ? `<span class="task-date">${esc(data.date)}</span>` : ''}
-        <button class="btn-finish${done ? ' is-done' : ''}" onclick="toggleTask('${t.id}', ${!done})">${done ? 'Reopen' : 'Finish'}</button>
         ${stageId === 'client' ? '' : assignBadge}
-        <button class="btn-task-comments${comments.length ? ' has-comments' : ''}" onclick="toggleTaskComments('${t.id}', '${currentProject.id}')">${esc(commentLabel)}</button>
-        ${isAdmin() ? `<button class="btn-task-delete" onclick="deleteTask('${t.id}','${stageId}')" title="Delete item">✕</button>` : ''}
+        <button class="btn-task-comments${comments.length ? ' has-comments' : ''}" onclick="toggleTaskComments('${t.id}', '${currentProject.id}')" aria-label="Notes: ${esc(data.text)}">${esc(commentLabel)}</button>
       </div>
       <div class="task-comments${isOpen ? ' open' : ''}" id="tc-${t.id}">
         <div class="task-comment-list" id="tc-list-${t.id}">${renderTaskComments(t.id)}</div>
@@ -1744,6 +1772,7 @@
           <input placeholder="Add a note…" id="tc-input-${t.id}" onkeydown="if(event.key==='Enter')postTaskComment('${t.id}')">
           <button onclick="postTaskComment('${t.id}')">Post</button>
         </div>
+        ${isAdmin() ? `<button class="btn-remove" onclick="deleteTask('${t.id}','${stageId}')">Remove this item</button>` : ''}
       </div></div>`;
   }
 
@@ -1875,10 +1904,9 @@
     const parsed = links.map(l => { let d = {}; try { d = JSON.parse(l.body); } catch {} return { id: l.id, ...d }; })
       .filter(d => /^https?:\/\//.test(d.url || ''));
     const pill = d => `<a class="link-pill" href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.label || d.url)} ↗${isAdmin() ? `<button onclick="event.preventDefault();deleteLink('${d.id}')" title="Remove">✕</button>` : ''}</a>`;
-    const main = parsed.filter(d => !d.version || d.version === 'current');
+    const main = parsed.filter(d => (!d.version || d.version === 'current') && d.url !== SITE_URL); // the site itself is in the preview
     const history = parsed.filter(d => d.version && d.version !== 'current');
-    const onlySite = !isAdmin() && !history.length && main.length <= 1 && (!main.length || (SITE_URL && main[0].url === SITE_URL));
-    document.getElementById('links-card').style.display = onlySite ? 'none' : '';
+    document.getElementById('links-card').style.display = isAdmin() || main.length || history.length ? '' : 'none';
     document.getElementById('links-list').innerHTML = main.map(pill).join('') +
       (history.length ? `<details class="version-history"><summary>Version history (${history.length})</summary>${history.map(d =>
         `<div class="version-row"><span class="task-date">${esc(d.version)}</span>${pill(d)}</div>`).join('')}</details>` : '');
@@ -1935,6 +1963,41 @@
     return u.toString();
   }
 
+  // The client's real page, small, with a sample note on it. Tapping anywhere on it opens the page to leave notes.
+  function renderSitePreview(href) {
+    const card = document.getElementById('edits-cta');
+    const slot = isReviewer() ? document.getElementById('preview-slot') : document.querySelector('#tab-plan .page-side');
+    if (card.parentElement !== slot) slot.prepend(card);
+    const notes = hasNoteMode();
+    document.getElementById('site-preview').style.display = href ? '' : 'none';
+    document.getElementById('pv-note').style.display = notes ? '' : 'none';
+    document.getElementById('type-change').style.display = isReviewer() ? 'none' : '';
+    document.getElementById('type-change').textContent = href ? 'Type it instead' : 'Type a change';
+    document.querySelector('#edits-cta .edits-cta-text').textContent = !href ? '' : notes ? 'Tap your page to pin a note on it.' : 'Tap your page to open it.';
+    const page = document.getElementById('pv-page');
+    if (!href) { page.replaceChildren(); page.dataset.src = ''; return; }
+    const link = document.getElementById('edits-cta-open');
+    link.href = href;
+    link.setAttribute('aria-label', (notes ? 'Open your page and pin a note' : 'Open your page') + ' (opens a new tab)');
+    document.getElementById('pv-name').textContent = currentProject.name;
+    // Notes refresh often; the small page only loads once per project.
+    if (page.dataset.src === SITE_URL) return;
+    page.dataset.src = SITE_URL;
+    const frame = document.createElement('iframe');
+    frame.tabIndex = -1;
+    frame.title = 'Small preview of the page';
+    frame.referrerPolicy = 'no-referrer';
+    frame.setAttribute('sandbox', 'allow-scripts allow-same-origin');
+    frame.src = SITE_URL;
+    page.replaceChildren(frame);
+  }
+  new ResizeObserver(([e]) => e.target.style.setProperty('--s', e.contentRect.width / 1200)).observe(document.getElementById('pv-page'));
+
+  function typeChange() {
+    showTab('sitenotes');
+    document.getElementById('edit-input').focus();
+  }
+
   async function loadSiteNotes() {
     let notesTok = null;
     if (isAdmin()) {
@@ -1942,30 +2005,15 @@
       if (r.ok) notesTok = (await r.json()).token;
     }
     const withTok = (u, id) => notesTok && !id && hasNoteMode() ? u + '#kcadmin=' + notesTok : u;
-    const openEl = document.getElementById('sitenotes-open');
-    const ctaOpen = document.getElementById('edits-cta-open');
-    for (const a of [openEl, ctaOpen]) {
-      a.style.display = SITE_URL ? '' : 'none';
-      if (SITE_URL) a.href = withTok(noteModeUrl(SITE_URL));
-    }
-    document.querySelector('#edits-cta .edits-cta-text').textContent = !SITE_URL
-      ? 'Type the change you want below.'
-      : hasNoteMode() ? 'Pin a note on your site, or type it here.'
-      : 'Type the change and which page it’s on.';
-    ctaOpen.textContent = 'Open website ↗';
-    openEl.textContent = 'Open website ↗';
-    openEl.closest('.top-card').querySelector('.top-card-label').textContent = hasNoteMode() ? 'Pin notes on the website' : 'The website';
-    openEl.closest('.top-card').querySelector('p').innerHTML = hasNoteMode()
-      ? 'Open the site, tap <b>Leave a note</b>, then tap where the change goes.'
-      : 'Open the site, then add each change below.';
+    renderSitePreview(SITE_URL && withTok(noteModeUrl(SITE_URL)));
     const [notes, msgs] = await Promise.all([
       fetch(`/api/posts?plan_id=${currentProject.id}&kind=sitenote`).then(r => r.json()),
       fetch(`/api/posts?plan_id=${currentProject.id}&kind=message`).then(r => r.json()),
     ]);
     const openCount = notes.filter(n => n.urgency !== 'done').length;
-    const countEl = document.getElementById('edits-cta-count');
-    countEl.style.display = notes.length ? '' : 'none';
-    countEl.textContent = openCount ? `${openCount} change${openCount === 1 ? '' : 's'} waiting · see all →` : 'All changes done · see the list →';
+    const tab = document.querySelector('.tab[data-tab="sitenotes"]');
+    tab.querySelector('.tab-count')?.remove();
+    if (openCount) tab.insertAdjacentHTML('beforeend', `<span class="tab-count" aria-label="${openCount} waiting">${openCount}</span>`);
     const el = document.getElementById('sitenotes-list');
     if (!notes.length) { el.innerHTML = '<div class="empty-state">No notes on the website yet.</div>'; return; }
     el.innerHTML = notes.slice().reverse().map(n => {
@@ -1975,7 +2023,7 @@
       return `<div class="task-row${done ? ' done' : ''}" style="padding:12px 14px">
         <div class="tc-meta"><span class="tc-name">${esc(n.author_name)}</span><span class="tc-time">${fmt(n.created_at)}${d.path ? ' · ' + esc(d.path) : ''}</span>
           ${done ? '<span class="tag-badge tag-idea">resolved</span>' : ''}
-          ${d.url ? `<a class="btn-task-comments" style="margin-left:auto;text-decoration:none" target="_blank" rel="noopener" href="${esc(noteModeUrl(d.url, n.id))}">View on page ↗</a>` : '<span style="margin-left:auto"></span>'}
+          ${d.url ? `<a class="btn-task-comments" style="margin-left:auto;text-decoration:none" target="_blank" rel="noopener" href="${esc(noteModeUrl(d.url, n.id))}">View ↗</a>` : '<span style="margin-left:auto"></span>'}
           ${(isAdmin() || n.author_name === currentUser) ? `<button class="tc-del" onclick="deleteSiteNote('${n.id}')" title="Delete">✕</button>` : ''}</div>
         <div class="tc-body" style="margin-top:4px">${linkify(d.text || '')}</div>
         ${replies.map(r => `<div style="margin:8px 0 0 14px;font-size:13px"><b>${esc(r.author_name)}</b> <span class="tc-time">${fmt(r.created_at)}</span><div class="tc-body">${linkify(r.body)}</div></div>`).join('')}
@@ -1983,11 +2031,11 @@
     }).join('');
   }
 
-  async function addEdit(inputId = 'edit-input', btnId = 'edit-btn') {
-    const input = document.getElementById(inputId);
+  async function addEdit() {
+    const input = document.getElementById('edit-input');
     const text = input.value.trim();
     if (!text) return;
-    const btn = document.getElementById(btnId);
+    const btn = document.getElementById('edit-btn');
     btn.disabled = true;
     try {
       const r = await fetch('/api/posts', { method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -1995,12 +2043,7 @@
       if (!r.ok) throw new Error();
       input.value = ''; autoGrow(input);
       await loadSiteNotes();
-      if (inputId !== 'edit-input') {
-        const c = document.getElementById('edits-cta-count');
-        c.dataset.added = '1';
-        c.textContent = 'Added. See all edits →';
-      }
-    } catch { alert('Could not add the edit. Try again.'); }
+    } catch { alert('Could not send the change. Try again.'); }
     finally { btn.disabled = false; }
   }
 
@@ -2103,7 +2146,7 @@
     document.getElementById(`tc-list-${taskId}`).innerHTML = renderTaskComments(taskId);
     // Update comment button label
     const btn = document.querySelector(`#task-row-${taskId} .btn-task-comments`);
-    if (btn) { const c = taskComments[taskId].length; btn.textContent = c ? `💬 ${c}` : '+ Note'; btn.classList.toggle('has-comments', c > 0); }
+    if (btn) { const c = taskComments[taskId].length; btn.textContent = notesLabel(c); btn.classList.toggle('has-comments', c > 0); }
   }
 
   async function deleteTaskComment(commentId, taskId) {
@@ -2112,7 +2155,7 @@
     taskComments[taskId] = (taskComments[taskId] || []).filter(c => c.id !== commentId);
     document.getElementById(`tc-list-${taskId}`).innerHTML = renderTaskComments(taskId);
     const btn = document.querySelector(`#task-row-${taskId} .btn-task-comments`);
-    if (btn) { const c = taskComments[taskId].length; btn.textContent = c ? `💬 ${c}` : '+ Note'; btn.classList.toggle('has-comments', c > 0); }
+    if (btn) { const c = taskComments[taskId].length; btn.textContent = notesLabel(c); btn.classList.toggle('has-comments', c > 0); }
     document.getElementById(`tc-item-${commentId}`)?.remove();
   }
 

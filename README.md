@@ -209,6 +209,11 @@ Spam and floods: only this site's own pages can post, a hidden field catches sim
   **Overview** (progress, what is waiting on them, the plan to read, meetings, the latest update and links),
   **Changes** and **Messages**. They tick off only their own items. Ideas, history, item requests and message
   tags are only on the owner's screen; this is a simpler view, not a permission, so the API still allows them.
+
+The **Want a change?** box shows the project's real website, small and live (a sandboxed frame of its address in
+`PROJECT_SITES`), with a sample note on it. Tapping it opens the site to pin notes; **Type it instead** goes to the
+Changes tab. A site that refuses to be framed shows an empty preview, but the link still works. On the plan, the
+circle finishes an item and tapping the item opens its notes (and **Remove this item** for the owner).
 - **Reviewers** open a project with a review link (code `R-XXXX-XXXX-XXXX`). They see only the website and
   the **Edits & notes** tab. They can pin notes on the website, add edits, reply to notes, and comment in
   **Comments on the website** (messages with task_id `review`, which the whole project team also sees). The API
