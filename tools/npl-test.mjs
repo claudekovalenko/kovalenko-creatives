@@ -37,6 +37,16 @@ await call('reports', { ...r1, id: 'rep00011', conversations: 0, gospel_shared: 
 const tl = await call(`totals?event=${EV}`);
 check(tl.data[0].red === 5 && tl.data[0].yellow === 2 && tl.data[0].green === 3 && tl.data[0].reports === 4, 'red, yellow and green lights add up');
 check((await call('reports', { ...r1, id: 'rep00012', green: -2 })).status === 400, 'negative lights are refused');
+const f1 = { id: 'fu000001', event_id: EV, day: '2027-01-09', name: 'Maria', phone: '(714) 555-0199', found_by: 'Sam' };
+check((await call('followups', f1)).status === 201, 'a follow-up saves');
+check((await call('followups', f1)).status === 201, 'sending the same follow-up twice is fine');
+await call('followups', { ...f1, id: 'fu000002', day: '2027-01-10' });
+check((await call('followups', { ...f1, id: 'fu000003', phone: '' })).status === 400, 'a follow-up needs a phone number');
+const tf = await call(`totals?event=${EV}`);
+check(tf.data.find(r => r.day === '2027-01-09')?.followups === 1 && tf.data.find(r => r.day === '2027-01-10')?.followups === 1, 'follow-ups are counted per day, duplicates once');
+check(tf.data.find(r => r.day === '2027-01-10')?.reports === 0, 'a day with only follow-ups still shows');
+check(!JSON.stringify(tf.data).includes('Maria') && !JSON.stringify(tf.data).includes('555'), 'totals never include follow-up names or numbers');
+check((await call('followups')).status === 404, 'follow-ups cannot be read back');
 check(!JSON.stringify(t.data).includes('Sam') && !JSON.stringify(t.data).includes('secret'), 'totals never include names or stories');
 check((await call('reports', { ...r1, id: 'rep00003', conversations: -1 })).status === 400, 'negative counts are refused');
 check((await call('reports', { ...r1, id: 'rep00004', conversations: 1e9 })).status === 400, 'huge counts are refused');

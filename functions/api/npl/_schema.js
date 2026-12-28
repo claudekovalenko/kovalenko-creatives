@@ -23,6 +23,12 @@ export const NPL_SCHEMA = [
     day TEXT NOT NULL, hour INTEGER NOT NULL, name TEXT NOT NULL,
     created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')))`,
   `CREATE INDEX IF NOT EXISTS npl_prayer_event ON npl_prayer (event_id, day, hour)`,
+  // People who asked for a follow-up. Name and phone are stored for the follow-up team and never returned.
+  `CREATE TABLE IF NOT EXISTS npl_followups (
+    id TEXT PRIMARY KEY, event_id TEXT NOT NULL, day TEXT NOT NULL,
+    name TEXT NOT NULL DEFAULT '', phone TEXT NOT NULL, found_by TEXT NOT NULL DEFAULT '', team TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')))`,
+  `CREATE INDEX IF NOT EXISTS npl_followups_event ON npl_followups (event_id, day)`,
 ];
 
 // Columns added after the tables first went live. SQLite has no ADD COLUMN IF NOT EXISTS, so each

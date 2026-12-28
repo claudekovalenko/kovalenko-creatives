@@ -2,8 +2,9 @@
 // site on GitHub Pages and calls this from the browser. Anyone can add a report, a place or a
 // prayer hour; reads return only totals, places and counts, never names or stories.
 //
-//   GET  /api/npl/totals?event=ID          sums per day
+//   GET  /api/npl/totals?event=ID          sums per day, with the number of follow-ups
 //   POST /api/npl/reports                  { id, event_id, day, reporter, team, area, counts…, red, yellow, green, story, prayer }
+//   POST /api/npl/followups                { id, event_id, day, name, phone, found_by, team }  (never read back)
 //   GET  /api/npl/spots?events=A,B         places teams went
 //   POST /api/npl/spots                    { id, event_id, day, region, place, lat, lon }
 //   GET  /api/npl/prayer?event=ID          people per hour
@@ -60,7 +61,17 @@ export async function onRequest({ request, env, params }) {
                 SUM(red) red, SUM(yellow) yellow, SUM(green) green, COUNT(*) reports
          FROM npl_reports WHERE event_id = ? GROUP BY day ORDER BY day`
       ).bind(ev).all()).results;
-      return json(rows, 200, cache);
+      // Follow-ups are counted per day; who they are never leaves the database.
+      const fu = (await DB.prepare(
+        `SELECT day, COUNT(*) n FROM npl_followups WHERE event_id = ? GROUP BY day`
+      ).bind(ev).all()).results;
+      const byDay = new Map(rows.map(r => [r.day, { ...r, followups: 0 }]));
+      for (const f of fu) {
+        const r = byDay.get(f.day) ?? { day: f.day, ...Object.fromEntries(COUNTS.map(k => [k, 0])), reports: 0, followups: 0 };
+        r.followups = f.n;
+        byDay.set(f.day, r);
+      }
+      return json([...byDay.values()].sort((a, b) => a.day.localeCompare(b.day)), 200, cache);
     }
     if (route === 'spots') {
       const evs = (url.searchParams.get('events') || '').split(',').filter(e => EVENT.test(e)).slice(0, 10);
@@ -97,6 +108,14 @@ export async function onRequest({ request, env, params }) {
       `INSERT OR IGNORE INTO npl_reports (id, event_id, day, reporter, team, area, ${COUNTS.join(', ')}, story, prayer)
        VALUES (?, ?, ?, ?, ?, ?, ${COUNTS.map(() => '?').join(', ')}, ?, ?)`
     ).bind(b.id, b.event_id, b.day, reporter, text(b.team, 200), text(b.area, 200), ...n, text(b.story, 8000), text(b.prayer, 4000)).run();
+    return json({ ok: true }, 201);
+  }
+  if (route === 'followups') {
+    const phone = text(b.phone, 50);
+    if (!ID.test(b.id || '') || !EVENT.test(b.event_id || '') || !DAY.test(b.day || '') || !/\d{3}/.test(phone)) return bad('follow-up');
+    await DB.prepare(
+      `INSERT OR IGNORE INTO npl_followups (id, event_id, day, name, phone, found_by, team) VALUES (?, ?, ?, ?, ?, ?, ?)`
+    ).bind(b.id, b.event_id, b.day, text(b.name, 200), phone, text(b.found_by, 200), text(b.team, 200)).run();
     return json({ ok: true }, 201);
   }
   if (route === 'spots') {
