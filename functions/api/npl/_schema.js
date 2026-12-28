@@ -8,6 +8,7 @@ export const NPL_SCHEMA = [
     conversations INTEGER NOT NULL DEFAULT 0, gospel_shared INTEGER NOT NULL DEFAULT 0,
     responded INTEGER NOT NULL DEFAULT 0, baptized INTEGER NOT NULL DEFAULT 0,
     groups_started INTEGER NOT NULL DEFAULT 0,
+    red INTEGER NOT NULL DEFAULT 0, yellow INTEGER NOT NULL DEFAULT 0, green INTEGER NOT NULL DEFAULT 0,
     story TEXT NOT NULL DEFAULT '', prayer TEXT NOT NULL DEFAULT '',
     created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')))`,
   `CREATE INDEX IF NOT EXISTS npl_reports_event ON npl_reports (event_id, day)`,
@@ -22,4 +23,12 @@ export const NPL_SCHEMA = [
     day TEXT NOT NULL, hour INTEGER NOT NULL, name TEXT NOT NULL,
     created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')))`,
   `CREATE INDEX IF NOT EXISTS npl_prayer_event ON npl_prayer (event_id, day, hour)`,
+];
+
+// Columns added after the tables first went live. SQLite has no ADD COLUMN IF NOT EXISTS, so each
+// runs once and fails harmlessly ("duplicate column") on every later start.
+export const NPL_MIGRATIONS = [
+  `ALTER TABLE npl_reports ADD COLUMN red INTEGER NOT NULL DEFAULT 0`,
+  `ALTER TABLE npl_reports ADD COLUMN yellow INTEGER NOT NULL DEFAULT 0`,
+  `ALTER TABLE npl_reports ADD COLUMN green INTEGER NOT NULL DEFAULT 0`,
 ];

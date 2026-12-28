@@ -3,13 +3,13 @@
 // prayer hour; reads return only totals, places and counts, never names or stories.
 //
 //   GET  /api/npl/totals?event=ID          sums per day
-//   POST /api/npl/reports                  { id, event_id, day, reporter, team, area, counts…, story, prayer }
+//   POST /api/npl/reports                  { id, event_id, day, reporter, team, area, counts…, red, yellow, green, story, prayer }
 //   GET  /api/npl/spots?events=A,B         places teams went
 //   POST /api/npl/spots                    { id, event_id, day, region, place, lat, lon }
 //   GET  /api/npl/prayer?event=ID          people per hour
 //   POST /api/npl/prayer                   { id, token, event_id, day, hour, name }
 //   POST /api/npl/prayer/cancel            { id, token }
-import { NPL_SCHEMA } from './_schema.js';
+import { NPL_SCHEMA, NPL_MIGRATIONS } from './_schema.js';
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -26,7 +26,8 @@ const EVENT = /^[a-z0-9][a-z0-9-]{0,99}$/;
 const DAY = /^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
 const text = (v, max) => (typeof v === 'string' ? v.trim() : '').slice(0, max);
 const count = v => (Number.isInteger(v) && v >= 0 && v <= 100000 ? v : null);
-const COUNTS = ['conversations', 'gospel_shared', 'responded', 'baptized', 'groups_started'];
+// red / yellow / green are the lights a team found: not interested, open, wants to meet again.
+const COUNTS = ['conversations', 'gospel_shared', 'responded', 'baptized', 'groups_started', 'red', 'yellow', 'green'];
 
 async function sha256(s) {
   const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
@@ -34,7 +35,10 @@ async function sha256(s) {
 }
 
 let ready = null;
-const ensure = DB => (ready ??= (async () => { for (const s of NPL_SCHEMA) await DB.prepare(s).run(); })().catch(e => { ready = null; throw e; }));
+const ensure = DB => (ready ??= (async () => {
+  for (const s of NPL_SCHEMA) await DB.prepare(s).run();
+  for (const s of NPL_MIGRATIONS) await DB.prepare(s).run().catch(() => {});
+})().catch(e => { ready = null; throw e; }));
 
 export async function onRequest({ request, env, params }) {
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
@@ -52,7 +56,8 @@ export async function onRequest({ request, env, params }) {
       if (!EVENT.test(ev)) return bad('event');
       const rows = (await DB.prepare(
         `SELECT day, SUM(conversations) conversations, SUM(gospel_shared) gospel_shared, SUM(responded) responded,
-                SUM(baptized) baptized, SUM(groups_started) groups_started, COUNT(*) reports
+                SUM(baptized) baptized, SUM(groups_started) groups_started,
+                SUM(red) red, SUM(yellow) yellow, SUM(green) green, COUNT(*) reports
          FROM npl_reports WHERE event_id = ? GROUP BY day ORDER BY day`
       ).bind(ev).all()).results;
       return json(rows, 200, cache);
@@ -90,7 +95,7 @@ export async function onRequest({ request, env, params }) {
     if (n.some(v => v === null)) return bad('counts');
     await DB.prepare(
       `INSERT OR IGNORE INTO npl_reports (id, event_id, day, reporter, team, area, ${COUNTS.join(', ')}, story, prayer)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+       VALUES (?, ?, ?, ?, ?, ?, ${COUNTS.map(() => '?').join(', ')}, ?, ?)`
     ).bind(b.id, b.event_id, b.day, reporter, text(b.team, 200), text(b.area, 200), ...n, text(b.story, 8000), text(b.prayer, 4000)).run();
     return json({ ok: true }, 201);
   }

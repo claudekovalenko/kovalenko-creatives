@@ -32,6 +32,11 @@ await call('reports', { ...r1, id: 'rep00002', conversations: 3, gospel_shared: 
 const t = await call(`totals?event=${EV}`);
 check(t.status === 200 && t.cors === '*', 'totals are public, with CORS');
 check(t.data.length === 1 && t.data[0].conversations === 15 && t.data[0].baptized === 2 && t.data[0].reports === 2, 'totals add up, duplicates count once');
+await call('reports', { ...r1, id: 'rep00010', conversations: 0, gospel_shared: 0, responded: 0, red: 4, yellow: 2, green: 1 });
+await call('reports', { ...r1, id: 'rep00011', conversations: 0, gospel_shared: 0, responded: 0, red: 1, green: 2 });
+const tl = await call(`totals?event=${EV}`);
+check(tl.data[0].red === 5 && tl.data[0].yellow === 2 && tl.data[0].green === 3 && tl.data[0].reports === 4, 'red, yellow and green lights add up');
+check((await call('reports', { ...r1, id: 'rep00012', green: -2 })).status === 400, 'negative lights are refused');
 check(!JSON.stringify(t.data).includes('Sam') && !JSON.stringify(t.data).includes('secret'), 'totals never include names or stories');
 check((await call('reports', { ...r1, id: 'rep00003', conversations: -1 })).status === 400, 'negative counts are refused');
 check((await call('reports', { ...r1, id: 'rep00004', conversations: 1e9 })).status === 400, 'huge counts are refused');
