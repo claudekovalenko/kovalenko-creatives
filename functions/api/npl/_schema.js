@@ -9,6 +9,7 @@ export const NPL_SCHEMA = [
     responded INTEGER NOT NULL DEFAULT 0, baptized INTEGER NOT NULL DEFAULT 0,
     groups_started INTEGER NOT NULL DEFAULT 0,
     red INTEGER NOT NULL DEFAULT 0, yellow INTEGER NOT NULL DEFAULT 0, green INTEGER NOT NULL DEFAULT 0,
+    prayers INTEGER NOT NULL DEFAULT 0,
     story TEXT NOT NULL DEFAULT '', prayer TEXT NOT NULL DEFAULT '',
     created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')))`,
   `CREATE INDEX IF NOT EXISTS npl_reports_event ON npl_reports (event_id, day)`,
@@ -37,4 +38,5 @@ export const NPL_MIGRATIONS = [
   `ALTER TABLE npl_reports ADD COLUMN red INTEGER NOT NULL DEFAULT 0`,
   `ALTER TABLE npl_reports ADD COLUMN yellow INTEGER NOT NULL DEFAULT 0`,
   `ALTER TABLE npl_reports ADD COLUMN green INTEGER NOT NULL DEFAULT 0`,
+  `ALTER TABLE npl_reports ADD COLUMN prayers INTEGER NOT NULL DEFAULT 0`,
 ];

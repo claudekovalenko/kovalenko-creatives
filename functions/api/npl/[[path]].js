@@ -3,7 +3,7 @@
 // prayer hour; reads return only totals, places and counts, never names or stories.
 //
 //   GET  /api/npl/totals?event=ID          sums per day, with the number of follow-ups
-//   POST /api/npl/reports                  { id, event_id, day, reporter, team, area, counts…, red, yellow, green, story, prayer }
+//   POST /api/npl/reports                  { id, event_id, day, reporter, team, area, counts…, red, yellow, green, prayers, story, prayer }
 //   POST /api/npl/followups                { id, event_id, day, name, phone, found_by, team }  (never read back)
 //   GET  /api/npl/spots?events=A,B         places teams went
 //   POST /api/npl/spots                    { id, event_id, day, region, place, lat, lon }
@@ -28,7 +28,8 @@ const DAY = /^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
 const text = (v, max) => (typeof v === 'string' ? v.trim() : '').slice(0, max);
 const count = v => (Number.isInteger(v) && v >= 0 && v <= 100000 ? v : null);
 // red / yellow / green are the lights a team found: not interested, open, wants to meet again.
-const COUNTS = ['conversations', 'gospel_shared', 'responded', 'baptized', 'groups_started', 'red', 'yellow', 'green'];
+// prayers is how many people a team prayed with.
+const COUNTS = ['conversations', 'gospel_shared', 'responded', 'baptized', 'groups_started', 'red', 'yellow', 'green', 'prayers'];
 
 async function sha256(s) {
   const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
@@ -58,7 +59,7 @@ export async function onRequest({ request, env, params }) {
       const rows = (await DB.prepare(
         `SELECT day, SUM(conversations) conversations, SUM(gospel_shared) gospel_shared, SUM(responded) responded,
                 SUM(baptized) baptized, SUM(groups_started) groups_started,
-                SUM(red) red, SUM(yellow) yellow, SUM(green) green, COUNT(*) reports
+                SUM(red) red, SUM(yellow) yellow, SUM(green) green, SUM(prayers) prayers, COUNT(*) reports
          FROM npl_reports WHERE event_id = ? GROUP BY day ORDER BY day`
       ).bind(ev).all()).results;
       // Follow-ups are counted per day; who they are never leaves the database.

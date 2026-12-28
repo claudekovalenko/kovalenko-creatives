@@ -32,10 +32,10 @@ await call('reports', { ...r1, id: 'rep00002', conversations: 3, gospel_shared: 
 const t = await call(`totals?event=${EV}`);
 check(t.status === 200 && t.cors === '*', 'totals are public, with CORS');
 check(t.data.length === 1 && t.data[0].conversations === 15 && t.data[0].baptized === 2 && t.data[0].reports === 2, 'totals add up, duplicates count once');
-await call('reports', { ...r1, id: 'rep00010', conversations: 0, gospel_shared: 0, responded: 0, red: 4, yellow: 2, green: 1 });
+await call('reports', { ...r1, id: 'rep00010', conversations: 0, gospel_shared: 0, responded: 0, red: 4, yellow: 2, green: 1, prayers: 6 });
 await call('reports', { ...r1, id: 'rep00011', conversations: 0, gospel_shared: 0, responded: 0, red: 1, green: 2 });
 const tl = await call(`totals?event=${EV}`);
-check(tl.data[0].red === 5 && tl.data[0].yellow === 2 && tl.data[0].green === 3 && tl.data[0].reports === 4, 'red, yellow and green lights add up');
+check(tl.data[0].red === 5 && tl.data[0].yellow === 2 && tl.data[0].green === 3 && tl.data[0].prayers === 6 && tl.data[0].reports === 4, 'red, yellow and green lights and prayers add up');
 check((await call('reports', { ...r1, id: 'rep00012', green: -2 })).status === 400, 'negative lights are refused');
 const f1 = { id: 'fu000001', event_id: EV, day: '2027-01-09', name: 'Maria', phone: '(714) 555-0199', found_by: 'Sam' };
 check((await call('followups', f1)).status === 201, 'a follow-up saves');
