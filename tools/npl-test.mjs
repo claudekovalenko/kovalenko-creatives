@@ -54,6 +54,23 @@ check((await call('reports', { ...r1, id: 'rep00005', reporter: '' })).status ==
 check((await call('reports', { ...r1, id: "x'; DROP TABLE npl_reports;--" })).status === 400, 'odd ids are refused');
 check((await call('totals?event=Bad Event')).status === 400, 'bad event ids are refused');
 
+const EV2 = 'team-map-test';
+const tr = { ...r1, event_id: EV2, conversations: 0, gospel_shared: 3, responded: 0, red: 1, yellow: 2, green: 0, prayers: 4 };
+await call('reports', { ...tr, id: 'rep00020', area: 'Ben · Parks' });
+await call('reports', { ...tr, id: 'rep00021', area: 'Ben · Lakewood Mall' });
+await call('reports', { ...tr, id: 'rep00022', area: '' });
+await call('reports', { ...tr, id: 'rep00023', area: 'Call Maria 555-0199' });
+await call('followups', { ...f1, id: 'fu000020', event_id: EV2, team: 'Ben · Lakewood Mall' });
+await call('followups', { ...f1, id: 'fu000021', event_id: EV2, team: 'Elise · East of Knott Ave' });
+const tm = await call(`teams?event=${EV2}`);
+const ben = tm.data.find(r => r.lead === 'Ben');
+check(tm.status === 200 && tm.cors === '*', 'team totals are public, with CORS');
+check(ben?.gospel_shared === 6 && ben.prayers === 8 && ben.yellow === 4 && ben.reports === 2 && ben.followups === 1, 'a team that moves keeps one total');
+check(tm.data.find(r => r.lead === '')?.reports === 2, 'reports with no team are grouped together');
+check(tm.data.find(r => r.lead === 'Elise')?.followups === 1, 'a team with only a follow-up still shows');
+check(!/Maria|555|Sam|secret/.test(JSON.stringify(tm.data)), 'team totals never include names, numbers, stories or other typed text');
+check((await call('teams?event=Bad Event')).status === 400, 'team totals refuse bad event ids');
+
 const s1 = { id: 'spot0001', event_id: EV, day: '2027-01-09', region: 'Pasadena', place: 'Old Town', lat: 34.14567, lon: -118.15 };
 check((await call('spots', s1)).status === 201, 'a place saves');
 check((await call('spots', { ...s1, id: 'spot0002', lat: 40.7, lon: -74 })).status === 400, 'places outside SoCal are refused');

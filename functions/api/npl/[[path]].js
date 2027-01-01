@@ -3,6 +3,7 @@
 // prayer hour; reads return only totals, places and counts, never names or stories.
 //
 //   GET  /api/npl/totals?event=ID          sums per day, with the number of follow-ups
+//   GET  /api/npl/teams?event=ID           sums per day and team, for the results map
 //   POST /api/npl/reports                  { id, event_id, day, reporter, team, area, counts…, red, yellow, green, prayers, story, prayer }
 //   POST /api/npl/followups                { id, event_id, day, name, phone, found_by, team }  (never read back)
 //   GET  /api/npl/spots?events=A,B         places teams went
@@ -73,6 +74,29 @@ export async function onRequest({ request, env, params }) {
         byDay.set(f.day, r);
       }
       return json([...byDay.values()].sort((a, b) => a.day.localeCompare(b.day)), 200, cache);
+    }
+    if (route === 'teams') {
+      const ev = url.searchParams.get('event') || '';
+      if (!EVENT.test(ev)) return bad('event');
+      // The form saves a team as "Lead · Place". Only the lead is used, so a team that moves keeps its
+      // numbers, and anything else someone typed there comes back as no team instead of being repeated.
+      const lead = col => `CASE WHEN instr(${col}, ' · ') > 0 THEN substr(${col}, 1, instr(${col}, ' · ') - 1) ELSE '' END`;
+      const shown = COUNTS.filter(k => ['gospel_shared', 'red', 'yellow', 'green', 'prayers'].includes(k));
+      const rows = (await DB.prepare(
+        `SELECT day, ${lead('area')} AS lead, ${shown.map(k => `SUM(${k}) ${k}`).join(', ')}, COUNT(*) reports
+         FROM npl_reports WHERE event_id = ? GROUP BY 1, 2`
+      ).bind(ev).all()).results;
+      const fu = (await DB.prepare(
+        `SELECT day, ${lead('team')} AS lead, COUNT(*) n FROM npl_followups WHERE event_id = ? GROUP BY 1, 2`
+      ).bind(ev).all()).results;
+      const key = r => `${r.day}|${r.lead}`;
+      const all = new Map(rows.map(r => [key(r), { ...r, followups: 0 }]));
+      for (const f of fu) {
+        const r = all.get(key(f)) ?? { day: f.day, lead: f.lead, ...Object.fromEntries(shown.map(k => [k, 0])), reports: 0, followups: 0 };
+        r.followups = f.n;
+        all.set(key(f), r);
+      }
+      return json([...all.values()].sort((a, b) => key(a).localeCompare(key(b))), 200, cache);
     }
     if (route === 'spots') {
       const evs = (url.searchParams.get('events') || '').split(',').filter(e => EVENT.test(e)).slice(0, 10);
